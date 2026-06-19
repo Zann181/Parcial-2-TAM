@@ -28,11 +28,27 @@ Presentación y análisis de resultados comparando las versiones de modelos de d
 *Contiene notebooks de Jupyter con la ejecución e implementación para la competencia (`amia-public-challenge-2026-rt-detr.ipynb` y `amia-public-challenge-2026-rt-detr-v2.ipynb`) y una presentación web.*
 
 ### [Punto 03: Red Neuronal de Regresión](punto_3/index.html)
-Análisis comparativo de la implementación de una red neuronal para regresión de dos formas:
-- Implementación manual ("A Pedal") desde cero calculando gradientes, backpropagation y matrices.
-- Implementación empleando el framework PyTorch.
+Análisis de una red neuronal para regresión.
 
-*Incluye un notebook detallado (`punto_3.ipynb`) y una página web con gráficos comparativos como las superficies de predicción en 3D y las curvas de pérdida.*
+**Fórmulas Generales:**
+- **Propagación (Forward):** $Z^{[l]} = W^{[l]}A^{[l-1]} + b^{[l]}$ $\rightarrow$ $A^{[l]} = \max(0, Z^{[l]})$
+  - $W^{[l]}$: Matriz de pesos de la capa $l$.
+  - $A^{[l-1]}$: Activaciones de la capa anterior (entrada).
+  - $b^{[l]}$: Vector de sesgos de la capa $l$.
+  - $Z^{[l]}$: Combinación lineal antes de la activación.
+  - $A^{[l]}$: Salida tras la función de activación (ReLU).
+- **Función de Pérdida (MSE):** $J = \frac{1}{2N}\sum_{j=1}^N \left(A^{[L]}_j - Y_j\right)^2$
+  - $J$: Coste o pérdida total.
+  - $N$: Número total de muestras.
+  - $A^{[L]}$: Predicción final de la red.
+  - $Y$: Valor real u objetivo.
+- **Gradientes (Backward):** $\text{d}W^{[l]} = \text{d}Z^{[l]} (A^{[l-1]})^T$, $\text{d}b^{[l]} = \sum \text{d}Z^{[l]}$
+  - $\text{d}Z^{[l]}$: Error (gradiente local) propagado a la capa $l$.
+  - $\text{d}W^{[l]}$, $\text{d}b^{[l]}$: Gradientes respecto a los pesos y sesgos.
+- **Actualización (SGD):** $W^{[l]} \leftarrow W^{[l]} - \alpha\,\text{d}W^{[l]}$
+  - $\alpha$: Tasa de aprendizaje (learning rate).
+
+*Incluye implementaciones manuales (NumPy) y en PyTorch, detalladas en el sitio web y los notebooks asociados.*
 
 ## Cómo Visualizar el Proyecto
 

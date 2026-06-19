@@ -152,27 +152,44 @@ f_train, f_test = f_x[indices[:<span class="number">2400</span>]], f_x[indices[<
         </div>
         <div class="math-label" style="margin-top:14px;">Función de Pérdida (MSE)</div>
         <div class="ieee-equation">
-          <div class="ieee-eq-content">$$J = \frac{1}{2N}\sum_{j=1}^N \left(A^{[3]}_{1,j} - Y_{1,j}\right)^2 \tag{5}$$</div>
+          <div class="ieee-eq-content">$$J = \frac{1}{2N}\sum_{j=1}^N \left(A^{[L]}_j - Y_j\right)^2 \tag{5}$$</div>
+        </div>
+        <div class="math-label" style="margin-top:14px;">Retropropagación (Backpropagation)</div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">
+            $$\text{d}Z^{[L]} = \frac{1}{N} (A^{[L]} - Y) \odot \mathbb{I}(Z^{[L]} > 0) \tag{6a}$$
+            $$\text{d}Z^{[l]} = \left((W^{[l+1]})^T \text{d}Z^{[l+1]}\right) \odot \mathbb{I}(Z^{[l]} > 0) \tag{6b}$$
+            $$\text{d}W^{[l]} = \text{d}Z^{[l]} (A^{[l-1]})^T \qquad \text{d}b^{[l]} = \sum_{\text{cols}} \text{d}Z^{[l]} \tag{6c}$$
+          </div>
         </div>
         <div class="math-label" style="margin-top:14px;">Actualización de Parámetros (SGD)</div>
         <div class="ieee-equation">
-          <div class="ieee-eq-content">$$W^{[l]} \leftarrow W^{[l]} - \alpha\,\text{d}W^{[l]} \quad b^{[l]} \leftarrow b^{[l]} - \alpha\,\text{d}b^{[l]} \tag{6}$$</div>
+          <div class="ieee-eq-content">$$W^{[l]} \leftarrow W^{[l]} - \alpha\,\text{d}W^{[l]} \qquad b^{[l]} \leftarrow b^{[l]} - \alpha\,\text{d}b^{[l]} \tag{7}$$</div>
         </div>
       </div>
 
       <div>
-        <div class="math-label">Retropropagación (Backpropagation)</div>
-        <div class="ieee-equation">
-          <div class="ieee-eq-content">$$\text{d}Z^{[3]} = \frac{1}{N} (A^{[3]} - Y) \odot \mathbb{I}(Z^{[3]} > 0) \tag{7}$$</div>
-        </div>
-        <div class="ieee-equation">
-          <div class="ieee-eq-content">$$\text{d}W^{[3]} = \text{d}Z^{[3]} (A^{[2]})^T \quad \text{d}b^{[3]} = \sum_{\text{cols}} \text{d}Z^{[3]} \tag{8}$$</div>
-        </div>
-        <div class="ieee-equation">
-          <div class="ieee-eq-content">$$\text{d}Z^{[l]} = \left((W^{[l+1]})^T \text{d}Z^{[l+1]}\right) \odot \mathbb{I}(Z^{[l]} > 0) \tag{9}$$</div>
-        </div>
-        <div class="ieee-equation">
-          <div class="ieee-eq-content">$$\text{d}W^{[l]} = \text{d}Z^{[l]} (A^{[l-1]})^T \quad \text{d}b^{[l]} = \sum_{\text{cols}} \text{d}Z^{[l]} \tag{10}$$</div>
+        <div class="card" style="--card-accent:var(--sec2); padding:18px 24px; min-height:100%; box-sizing:border-box; border-left: 4px solid var(--sec2); background: var(--dom-bg);">
+          <div class="card-title" style="--card-accent:var(--sec2); margin-bottom:12px; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center;">
+            <span class="card-bullet" style="background:var(--sec2); width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px;"></span>
+            Glosario de Parámetros y Variables
+          </div>
+          <ul style="padding-left:0; list-style:none; font-size:0.82rem; color:var(--tx-2); line-height:1.75; margin:0;">
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$W^{[l]}$:</strong> <span>Matriz de pesos de la capa $l$.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$b^{[l]}$:</strong> <span>Vector de sesgos de la capa $l$.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$A^{[l-1]}$:</strong> <span>Activación de la capa previa (o entrada $X$ para $l=1$).</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$Z^{[l]}$:</strong> <span>Combinación lineal (pre-activación) de la capa $l$.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$A^{[l]}$:</strong> <span>Activación (salida) de la capa $l$ tras aplicar ReLU.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$J$:</strong> <span>Función de costo calculada mediante el Error Cuadrático Medio (MSE).</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$N$:</strong> <span>Número de muestras en el conjunto de datos.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$A^{[L]}$:</strong> <span>Activación final en la última capa $L$ (salida del modelo, donde $L=3$).</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$Y$:</strong> <span>Valores reales observados (objetivo).</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$\text{d}Z^{[l]}$:</strong> <span>Gradiente de la pérdida respecto a la combinación lineal $Z^{[l]}$.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$\text{d}W^{[l]}$:</strong> <span>Gradiente de la pérdida respecto a los pesos de la capa $l$.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$\text{d}b^{[l]}$:</strong> <span>Gradiente de la pérdida respecto a los sesgos de la capa $l$.</span></li>
+            <li style="margin-bottom: 6px; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$\alpha$:</strong> <span>Tasa de aprendizaje (learning rate) para la actualización.</span></li>
+            <li style="margin-bottom: 0; display: flex; align-items: flex-start;"><strong style="color:var(--tx-1); min-width: 65px; display: inline-block;">$\mathbb{I}(\cdot)$:</strong> <span>Función indicadora que vale 1 si la condición es verdadera, y 0 si no.</span></li>
+          </ul>
         </div>
       </div>
     </div>
