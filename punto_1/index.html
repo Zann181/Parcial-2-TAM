@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Infografía · Arquitecturas Deep Learning · UNAL</title>
+<meta name="description" content="Análisis comparativo matemático de arquitecturas densas, CNN, RNN y Transformers en aprendizaje profundo."/>
+
+<!-- KaTeX -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  })"></script>
+
+<link rel="stylesheet" href="style.css"/>
+<script defer src="diagrams.js"></script>
+</head>
+<body class="light-theme">
+<img src="../logo-Universidad-Nacional.png" alt="Marca de Agua UNAL" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.05; z-index: -100; max-width: 650px; width: 80%; pointer-events: none;">
+<!-- Global Nav -->
+<nav style="background-color: #4b8b3b; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; font-size: 0.95rem; position: sticky; top: 0; z-index: 9999; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+  <a href="../index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">← Volver al Menú Principal</a>
+  <span style="font-weight: 600; letter-spacing: 0.5px;">Punto 1</span>
+  <a href="../punto_2/presentacion/index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">Siguiente Punto (2) →</a>
+</nav>
+
+<div class="wrapper">
+
+<!-- ══════════════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-eyebrow">
+    <span class="pulse"></span>
+    Universidad Nacional de Colombia &nbsp;·&nbsp; Aprendizaje Profundo &nbsp;·&nbsp; Autor: Santiago Alexander Zambrano &nbsp;·&nbsp; 2026
+  </div>
+  <h1 class="hero-title">
+    <span class="grad">Arquitecturas de Aprendizaje Profundo</span>
+  </h1>
+  <p class="hero-sub">
+    Análisis comparativo de los fundamentos matemáticos, esquemas de capas y aplicaciones
+    representativas de las cuatro arquitecturas canónicas del <em>Deep Learning</em>.
+    Incluye variantes, subdivisiones y tabla comparativa completa.
+  </p>
+  <div style="font-size: 0.95rem; color: var(--tx-2); margin-top: 15px; font-weight: 500; font-family: 'Space Grotesk', sans-serif;">
+    Autor: <span style="color: var(--dense); font-weight: 700; border-bottom: 2px solid var(--dense); padding-bottom: 2px;">Santiago Alexander Zambrano</span>
+  </div>
+  <div class="hero-rule"></div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PILL NAVIGATION
+══════════════════════════════════════════════════════════════ -->
+<nav class="arch-strip">
+  <button class="arch-pill" data-sec="dense"
+    style="--pill-color:var(--dense);--pill-bg:var(--dense-bg);--pill-glow:var(--dense-glow)">
+    <span class="pill-dot"></span>① Densas / MLP
+  </button>
+  <button class="arch-pill" data-sec="cnn"
+    style="--pill-color:var(--cnn);--pill-bg:var(--cnn-bg);--pill-glow:var(--cnn-glow)">
+    <span class="pill-dot"></span>② CNN
+  </button>
+  <button class="arch-pill" data-sec="rnn"
+    style="--pill-color:var(--rnn);--pill-bg:var(--rnn-bg);--pill-glow:var(--rnn-glow)">
+    <span class="pill-dot"></span>③ RNN / LSTM / GRU
+  </button>
+  <button class="arch-pill" data-sec="att"
+    style="--pill-color:var(--att);--pill-bg:var(--att-bg);--pill-glow:var(--att-glow)">
+    <span class="pill-dot"></span>④ Transformers / Atención
+  </button>
+  <button class="arch-pill" data-sec="comp"
+    style="--pill-color:var(--comp);--pill-bg:var(--comp-bg);--pill-glow:var(--comp-glow)">
+    <span class="pill-dot"></span>⑤ Comparación
+  </button>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+  ███████  SECCIÓN 1 — REDES DENSAS / MLP
+══════════════════════════════════════════════════════════════ -->
+<section class="sec" id="sec-dense"
+  style="--dom-color:var(--dense);--dom-bg:var(--dense-bg);--dom-glow:var(--dense-glow);--dom-line:var(--dense-line)">
+
+  <!-- DOMAIN HEADER -->
+  <div class="domain-header">
+    <div class="dom-icon">🔗</div>
+    <div class="dom-body">
+      <div class="dom-tag">Arquitectura 1 de 4 &nbsp;·&nbsp; Dense / Feedforward / MLP</div>
+      <h2 class="dom-title">Redes Neuronales Densas (DNN / MLP)</h2>
+      <p class="dom-desc">
+        También llamadas <strong>Feedforward Neural Networks</strong> o <strong>Multi-Layer Perceptron</strong>.
+        Cada neurona de una capa está conectada con <em>todas</em> las neuronas de la siguiente.
+        Son <strong>aproximadores universales de funciones continuas</strong> (Teorema de Hornik, 1989).
+        Constituyen la base de todas las demás arquitecturas como cabezas de clasificación o regresión.
+      </p>
+    </div>
+    <div class="dom-badge">
+      <span>🧠</span>Universal<br/>Approximator
+    </div>
+  </div>
+
+  <!-- ── D1 · FUNDAMENTO MATEMÁTICO ── -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">① Fundamento Matemático</div><div class="sec-div-line"></div></div>
+
+  <div class="g2">
+
+    <!-- Ecuaciones principales -->
+    <div class="card accent-top" style="--card-top:var(--dense)">
+      <div class="card-h"><span class="card-h-dot"></span>Transformación por Capa</div>
+
+      <div class="math-block-title">Pre-activación (capa $l$)</div>
+      <div class="math-block">$$z^{[l]} = W^{[l]}\,x + b^{[l]}$$</div>
+      <p style="font-size:.75rem;color:var(--tx-4);margin:4px 0 14px 4px">
+        donde $W^{[l]}\in\mathbb{R}^{n_l\times n_{l-1}}$, $b^{[l]}\in\mathbb{R}^{n_l}$
+      </p>
+      <div class="eq-chart" id="eq-dense-preactivation"></div>
+
+      <div class="math-block-title">Activación</div>
+      <div class="math-block">$$a^{[l]} = \phi\!\left(z^{[l]}\right)$$</div>
+      <div class="eq-chart" id="eq-dense-activation-flow"></div>
+
+      <div class="math-block-title">Red completa (composición de $L$ capas)</div>
+      <div class="math-block">$$\hat{y} = f_L\!\left(f_{L-1}\!\left(\cdots f_1(x)\right)\right)$$</div>
+      <div class="eq-chart" id="eq-dense-complete-network"></div>
+
+      <div class="math-block-title">Función de pérdida — Entropía Cruzada</div>
+      <div class="math-block">$$\mathcal{L}=-\frac{1}{N}\sum_{i=1}^{N}\sum_{k=1}^{K}y_{ik}\log\hat{y}_{ik}$$</div>
+      <div class="eq-chart" id="eq-dense-loss"></div>
+
+      <div class="math-block-title">Actualización de pesos (SGD)</div>
+      <div class="math-block">$$W^{[l]}\leftarrow W^{[l]}-\eta\,\frac{\partial\mathcal{L}}{\partial W^{[l]}}$$</div>
+      <div class="eq-chart" id="eq-dense-sgd"></div>
+
+      <div class="math-block-title">Backpropagation — Regla de la Cadena</div>
+      <div class="math-block">$$\delta^{[l]}=\left((W^{[l+1]})^\top\delta^{[l+1]}\right)\odot\phi'\!\left(z^{[l]}\right)$$</div>
+      <div class="eq-chart" id="eq-dense-backprop"></div>
+    </div>
+
+    <!-- Funciones de activación -->
+    <div class="card accent-top" style="--card-top:var(--dense)">
+      <div class="card-h"><span class="card-h-dot"></span>Funciones de Activación $\phi$</div>
+
+      <div class="math-block-title">Sigmoid</div>
+      <div class="math-block">$$\sigma(x)=\frac{1}{1+e^{-x}}\quad\in(0,1)$$</div>
+      <div class="eq-chart" id="eq-activation-sigmoid"></div>
+
+      <div class="math-block-title">Tangente hiperbólica</div>
+      <div class="math-block">$$\tanh(x)=\frac{e^x-e^{-x}}{e^x+e^{-x}}\quad\in(-1,1)$$</div>
+      <div class="eq-chart" id="eq-activation-tanh"></div>
+
+      <div class="math-block-title">ReLU — Rectified Linear Unit</div>
+      <div class="math-block">$$\text{ReLU}(x)=\max(0,x)$$</div>
+      <div class="eq-chart" id="eq-activation-relu"></div>
+
+      <div class="math-block-title">Leaky ReLU</div>
+      <div class="math-block">
+$$f(x)=\begin{cases}x & x>0\\\alpha x & x\le 0\end{cases}\quad\alpha\approx 0.01$$
+      </div>
+      <div class="eq-chart" id="eq-activation-leaky-relu"></div>
+
+      <div class="math-block-title">GeLU — Gaussian Error Linear Unit</div>
+      <div class="math-block">$$\text{GeLU}(x)=x\,\Phi(x)=x\cdot\frac{1}{2}\!\left[1+\text{erf}\!\left(\frac{x}{\sqrt{2}}\right)\right]$$</div>
+      <div class="eq-chart" id="eq-activation-gelu"></div>
+
+      <div class="math-block-title">Softmax (capa de salida multiclase)</div>
+      <div class="math-block">$$\text{softmax}(z_i)=\frac{e^{z_i}}{\sum_{j=1}^{K}e^{z_j}}$$</div>
+      <div class="eq-chart" id="eq-activation-softmax"></div>
+
+      <div class="hl-box" style="margin-top:14px">
+        <strong>Propiedad clave:</strong> Sin funciones no lineales, la composición de capas colapsaría a
+        una única transformación lineal $W^{(L)}\cdots W^{(1)}x+\text{const}$, sin capacidad representacional adicional.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── D2 · ESQUEMA DE CAPAS ── -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">② Esquema de Capas</div><div class="sec-div-line"></div></div>
+
+  <div class="g-diag">
+    <!-- Diagrama SVG -->
+    <div class="card accent-top diagram-box" style="--card-top:var(--dense)">
+      <div class="card-h"><span class="card-h-dot"></span>Arquitectura MLP (3 capas ocultas)</div>
+      <svg class="diagram-svg" viewBox="0 0 520 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="n-d" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--dense)" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="var(--dense)" stop-opacity=".2"/>
+          </radialGradient>
+          <filter id="gd">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <marker id="ad" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="var(--dense)" opacity=".7"/>
+          </marker>
+        </defs>
+
+        <!-- LAYER LABELS -->
+        <text x="50"  y="24" text-anchor="middle" fill="var(--dense)" font-size="11" font-weight="700" font-family="Inter">Entrada</text>
+        <text x="170" y="24" text-anchor="middle" fill="var(--dense)" font-size="11" font-weight="700" font-family="Inter">Oculta 1</text>
+        <text x="290" y="24" text-anchor="middle" fill="var(--dense)" font-size="11" font-weight="700" font-family="Inter">Oculta 2</text>
+        <text x="410" y="24" text-anchor="middle" fill="var(--dense)" font-size="11" font-weight="700" font-family="Inter">Oculta 3</text>
+        <text x="500" y="24" text-anchor="middle" fill="var(--dense)" font-size="11" font-weight="700" font-family="Inter">Salida</text>
+
+        <!-- Layer subtitles -->
+        <text x="50"  y="385" text-anchor="middle" fill="var(--tx-3)" font-size="9" font-family="JetBrains Mono">n₀=3</text>
+        <text x="170" y="385" text-anchor="middle" fill="var(--tx-3)" font-size="9" font-family="JetBrains Mono">n₁=5</text>
+        <text x="290" y="385" text-anchor="middle" fill="var(--tx-3)" font-size="9" font-family="JetBrains Mono">n₂=4</text>
+        <text x="410" y="385" text-anchor="middle" fill="var(--tx-3)" font-size="9" font-family="JetBrains Mono">n₃=4</text>
+        <text x="500" y="385" text-anchor="middle" fill="var(--tx-3)" font-size="9" font-family="JetBrains Mono">n₄=2</text>
+
+        <!-- Connections layer 0→1 -->
+        <g stroke="var(--dense)" stroke-width=".6" stroke-opacity=".22">
+          <line x1="64"  y1="110" x2="156" y2="65"/><line x1="64" y1="110" x2="156" y2="130"/>
+          <line x1="64"  y1="110" x2="156" y2="195"/><line x1="64" y1="110" x2="156" y2="260"/>
+          <line x1="64"  y1="110" x2="156" y2="325"/>
+          <line x1="64"  y1="205" x2="156" y2="65"/><line x1="64" y1="205" x2="156" y2="130"/>
+          <line x1="64"  y1="205" x2="156" y2="195"/><line x1="64" y1="205" x2="156" y2="260"/>
+          <line x1="64"  y1="205" x2="156" y2="325"/>
+          <line x1="64"  y1="300" x2="156" y2="65"/><line x1="64" y1="300" x2="156" y2="130"/>
+          <line x1="64"  y1="300" x2="156" y2="195"/><line x1="64" y1="300" x2="156" y2="260"/>
+          <line x1="64"  y1="300" x2="156" y2="325"/>
+        </g>
+        <!-- Connections layer 1→2 -->
+        <g stroke="var(--dense)" stroke-width=".6" stroke-opacity=".16">
+          <line x1="184" y1="65"  x2="276" y2="90"/> <line x1="184" y1="65"  x2="276" y2="175"/>
+          <line x1="184" y1="65"  x2="276" y2="260"/><line x1="184" y1="65"  x2="276" y2="345"/>
+          <line x1="184" y1="130" x2="276" y2="90"/> <line x1="184" y1="130" x2="276" y2="175"/>
+          <line x1="184" y1="130" x2="276" y2="260"/><line x1="184" y1="130" x2="276" y2="345"/>
+          <line x1="184" y1="195" x2="276" y2="90"/> <line x1="184" y1="195" x2="276" y2="175"/>
+          <line x1="184" y1="195" x2="276" y2="260"/><line x1="184" y1="195" x2="276" y2="345"/>
+          <line x1="184" y1="260" x2="276" y2="90"/> <line x1="184" y1="260" x2="276" y2="175"/>
+          <line x1="184" y1="260" x2="276" y2="260"/><line x1="184" y1="260" x2="276" y2="345"/>
+          <line x1="184" y1="325" x2="276" y2="90"/> <line x1="184" y1="325" x2="276" y2="175"/>
+          <line x1="184" y1="325" x2="276" y2="260"/><line x1="184" y1="325" x2="276" y2="345"/>
+        </g>
+        <!-- Connections layer 2→3 -->
+        <g stroke="var(--dense)" stroke-width=".7" stroke-opacity=".18">
+          <line x1="304" y1="90"  x2="396" y2="90"/> <line x1="304" y1="90"  x2="396" y2="175"/>
+          <line x1="304" y1="90"  x2="396" y2="260"/><line x1="304" y1="90"  x2="396" y2="345"/>
+          <line x1="304" y1="175" x2="396" y2="90"/> <line x1="304" y1="175" x2="396" y2="175"/>
+          <line x1="304" y1="175" x2="396" y2="260"/><line x1="304" y1="175" x2="396" y2="345"/>
+          <line x1="304" y1="260" x2="396" y2="90"/> <line x1="304" y1="260" x2="396" y2="175"/>
+          <line x1="304" y1="260" x2="396" y2="260"/><line x1="304" y1="260" x2="396" y2="345"/>
+          <line x1="304" y1="345" x2="396" y2="90"/> <line x1="304" y1="345" x2="396" y2="175"/>
+          <line x1="304" y1="345" x2="396" y2="260"/><line x1="304" y1="345" x2="396" y2="345"/>
+        </g>
+        <!-- Connections layer 3→out -->
+        <g stroke="var(--dense)" stroke-width=".9" stroke-opacity=".30">
+          <line x1="424" y1="90"  x2="488" y2="175"/>
+          <line x1="424" y1="175" x2="488" y2="175"/>
+          <line x1="424" y1="260" x2="488" y2="175"/>
+          <line x1="424" y1="345" x2="488" y2="175"/>
+          <line x1="424" y1="90"  x2="488" y2="280"/>
+          <line x1="424" y1="175" x2="488" y2="280"/>
+          <line x1="424" y1="260" x2="488" y2="280"/>
+          <line x1="424" y1="345" x2="488" y2="280"/>
+        </g>
+
+        <!-- INPUT neurons -->
+        <circle cx="50" cy="110" r="16" fill="url(#n-d)" stroke="var(--dense)" stroke-width="2" filter="url(#gd)"/>
+        <circle cx="50" cy="205" r="16" fill="url(#n-d)" stroke="var(--dense)" stroke-width="2" filter="url(#gd)"/>
+        <circle cx="50" cy="300" r="16" fill="url(#n-d)" stroke="var(--dense)" stroke-width="2" filter="url(#gd)"/>
+        <text x="50" y="114" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="JetBrains Mono">x₁</text>
+        <text x="50" y="209" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="JetBrains Mono">x₂</text>
+        <text x="50" y="304" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="JetBrains Mono">x₃</text>
+
+        <!-- HIDDEN 1 -->
+        <circle cx="170" cy="65"  r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="170" cy="130" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="170" cy="195" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="170" cy="260" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="170" cy="325" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <text x="170" y="195" text-anchor="middle" dy=".35em" fill="var(--dense)" font-size="8" font-family="JetBrains Mono">σ</text>
+
+        <!-- HIDDEN 2 -->
+        <circle cx="290" cy="90"  r="13" fill="var(--dense)" fill-opacity="0.10" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="290" cy="175" r="13" fill="var(--dense)" fill-opacity="0.10" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="290" cy="260" r="13" fill="var(--dense)" fill-opacity="0.10" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="290" cy="345" r="13" fill="var(--dense)" fill-opacity="0.10" stroke="var(--dense)" stroke-width="1.5"/>
+
+        <!-- HIDDEN 3 -->
+        <circle cx="410" cy="90"  r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="410" cy="175" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="410" cy="260" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+        <circle cx="410" cy="345" r="13" fill="var(--dense)" fill-opacity="0.12" stroke="var(--dense)" stroke-width="1.5"/>
+
+        <!-- OUTPUT -->
+        <circle cx="500" cy="175" r="16" fill="url(#n-d)" stroke="var(--dense)" stroke-width="2" filter="url(#gd)"/>
+        <circle cx="500" cy="280" r="16" fill="url(#n-d)" stroke="var(--dense)" stroke-width="2" filter="url(#gd)"/>
+        <text x="500" y="178" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="JetBrains Mono">ŷ₁</text>
+        <text x="500" y="283" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="JetBrains Mono">ŷ₂</text>
+
+        <!-- FORMULA STRIP -->
+        <rect x="0" y="360" width="520" height="18" fill="none"/>
+        <text x="260" y="373" text-anchor="middle" fill="var(--tx-3)" font-size="10" font-family="JetBrains Mono">z = Wx + b   →   a = φ(z)   →   ŷ = fₗ(···f₁(x))</text>
+      </svg>
+    </div>
+
+    <!-- Arquitectura flujo + Residual -->
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card accent-top" style="--card-top:var(--dense)">
+        <div class="card-h"><span class="card-h-dot"></span>Flujo de Datos — Pipeline</div>
+        <table class="ptable">
+          <thead><tr><th>Paso</th><th>Operación</th><th>Dimensión salida</th></tr></thead>
+          <tbody>
+            <tr><td>Entrada</td><td>$x$</td><td>$\mathbb{R}^{n_0}$</td></tr>
+            <tr><td>Capa 1</td><td>$a^{[1]}=\phi(W^{[1]}x+b^{[1]})$</td><td>$\mathbb{R}^{n_1}$</td></tr>
+            <tr><td>Capa $l$</td><td>$a^{[l]}=\phi(W^{[l]}a^{[l-1]}+b^{[l]})$</td><td>$\mathbb{R}^{n_l}$</td></tr>
+            <tr><td>Salida</td><td>$\hat{y}=\text{softmax}(W^{[L]}a^{[L-1]}+b^{[L]})$</td><td>$\mathbb{R}^{K}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card accent-top" style="--card-top:var(--dense)">
+        <div class="card-h"><span class="card-h-dot"></span>Conexión Residual (Skip Connection)</div>
+        <div class="math-block">$$y = F(x) + x$$</div>
+        <p style="font-size:.78rem;color:var(--tx-3);margin-top:8px;line-height:1.6">
+          Donde $F(x)$ es el residuo que la capa debe aprender.
+          Si $F(x)\to 0$, la capa aprende la identidad, evitando la degradación en redes muy profundas.
+          Permite propagar el gradiente sin atenuación: $\frac{\partial\mathcal{L}}{\partial x}=\frac{\partial\mathcal{L}}{\partial y}\left(1+\frac{\partial F}{\partial x}\right)$.
+        </p>
+      </div>
+
+
+    </div>
+  </div>
+
+  <!-- ── D3 · SUBDIVISIONES ── -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">③ Subdivisiones y Variantes</div><div class="sec-div-line"></div></div>
+
+  <div class="g4">
+    <div class="sub-arch">
+      <div class="sub-arch-name">MLP Clásico<span class="version-badge">Base</span></div>
+      <div class="sub-arch-desc">Arquitectura estándar con 1–3 capas ocultas. Cada neurona totalmente conectada. Ideal para datos tabulares estructurados.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-mlp-clasico"></div>
+      <div class="math-block-title">Propagación directa</div>
+      <div class="math-block">$$a^{[l]}=\phi(W^{[l]}a^{[l-1]}+b^{[l]})$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">Deep Feedforward<span class="version-badge">+profundidad</span></div>
+      <div class="sub-arch-desc">Muchas capas ocultas (10–100+). Aplica dropout, batch normalization y residuales para evitar sobreajuste y gradiente desvanecido.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-deep-ff"></div>
+      <div class="math-block-title">Dropout en entrenamiento</div>
+      <div class="math-block">$$\tilde{a}^{[l]}=\frac{a^{[l]}\odot m^{[l]}}{1-p},\quad m_i\sim\text{Bern}(1-p)$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">Residual Dense<span class="version-badge">ResNet</span></div>
+      <div class="sub-arch-desc">Incorpora conexiones de salto que suman la entrada directamente a la salida del bloque. Permite redes de cientos de capas sin degradación.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-residual-dense"></div>
+      <div class="math-block-title">Bloque residual</div>
+      <div class="math-block">$$y=F(x,\{W_i\})+x$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">RBFN<span class="version-badge">Radial Basis</span></div>
+      <div class="sub-arch-desc">Red de Función de Base Radial. Activa celdas basándose en la distancia euclidiana a centros predefinidos. Ideal para interpolación y aproximación de funciones.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-rbfn"></div>
+      <div class="math-block-title">Activación radial</div>
+      <div class="math-block">$$\phi_j(x)=e^{-\beta_j\|x-c_j\|^2},\quad\hat{y}=\sum_j w_j\phi_j(x)$$</div>
+    </div>
+  </div>
+
+  <!-- ── D4 · APLICACIONES ── -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">④ Aplicaciones Representativas</div><div class="sec-div-line"></div></div>
+  <div class="g2">
+    <div class="sub-arch">
+      <div class="sub-arch-name">📊 Datos Tabulares Estructurados</div>
+      <div class="sub-arch-desc">Clasificación o predicción numérica sobre variables tabulares organizadas en filas y columnas.</div>
+      <div style="font-size:0.76rem;color:var(--dense-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Predicción del abandono de clientes (churn rate) en base a su historial de consumos y perfil sociodemográfico.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🛒 Sistemas de Recomendación</div>
+      <div class="sub-arch-desc">Filtrado colaborativo o basado en contenido para estimar la preferencia de un usuario por ciertos artículos.</div>
+      <div style="font-size:0.76rem;color:var(--dense-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Algoritmo de scoring para estimar la probabilidad de clic (CTR) de un usuario sobre anuncios publicitarios específicos.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🤖 Cabezas de Clasificación</div>
+      <div class="sub-arch-desc">Bloque final totalmente conectado (FC) acoplado a extractores de características más complejos (como CNNs o RNNs).</div>
+      <div style="font-size:0.76rem;color:var(--dense-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Capa de salida MLP integrada a una red convolucional para diagnosticar neumonía en base a embeddings visuales de rayos X.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">⚙️ Modelado e Identificación de Sistemas No Lineales (Ingeniería de Control)</div>
+      <div class="sub-arch-desc">En automatización y control de procesos, a veces necesitas controlar una planta o un sistema físico cuya dinámica matemática exacta desconoces o es extremadamente no lineal (por ejemplo, el comportamiento térmico de un reactor, la fricción en un brazo robótico o la dinámica de fluidos).</div>
+      <div style="font-size:0.76rem;color:var(--dense-l);font-weight:600;margin-top:8px">
+        <strong>¿Qué hace la RBFN?</strong> Se usa como un "gemelo digital" o aproximador del sistema. Al recibir las entradas actuales del proceso, la red predice la salida matemática continua con altísima precisión local. Esto permite diseñar controladores adaptativos que se ajustan en tiempo real según la zona de operación del sistema.
+      </div>
+    </div>
+  </div>
+
+</section><!-- /sec-dense -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+  ███████  SECCIÓN 2 — CNN
+══════════════════════════════════════════════════════════════ -->
+<section class="sec" id="sec-cnn"
+  style="--dom-color:var(--cnn);--dom-bg:var(--cnn-bg);--dom-glow:var(--cnn-glow);--dom-line:var(--cnn-line)">
+
+  <div class="domain-header">
+    <div class="dom-icon">🔳</div>
+    <div class="dom-body">
+      <div class="dom-tag">Arquitectura 2 de 4 &nbsp;·&nbsp; Convolutional Neural Network</div>
+      <h2 class="dom-title">Redes Neuronales Convolucionales (CNN)</h2>
+      <p class="dom-desc">
+        Diseñadas para datos con <strong>estructura espacial</strong> (imágenes, video, señales).
+        Explotan la <strong>localidad espacial</strong> y la <strong>compartición de pesos</strong>:
+        un mismo filtro detecta la misma característica en cualquier posición de la imagen
+        (invarianza a traslación). Reducen drásticamente los parámetros respecto a las redes densas.
+      </p>
+    </div>
+    <div class="dom-badge">
+      <span>🖼️</span>Spatial<br/>Invariance
+    </div>
+  </div>
+
+  <!-- ① MATEMÁTICA -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">① Fundamento Matemático</div><div class="sec-div-line"></div></div>
+
+  <div class="g2">
+    <div class="card accent-top" style="--card-top:var(--cnn)">
+      <div class="card-h"><span class="card-h-dot"></span>Modelo Matemático: Convolución y Pooling</div>
+
+      <div class="math-block-title">Convolución Discreta 2D (Cross-correlación)</div>
+      <div class="math-block">$$S(i,j)=(I*K)(i,j)=\sum_{m}\sum_{n}I(i+m,\,j+n)\,K(m,n)$$</div>
+      <p style="font-size:.74rem;color:var(--tx-4);margin:3px 0 12px 4px">donde $I$ es la imagen de entrada y $K$ es el kernel o filtro de tamaño $k\times k$.</p>
+      <div class="eq-chart" id="eq-cnn-crosscorr"></div>
+
+      <div class="math-block-title">Dimensión de Salida (con padding $p$ y stride $s$)</div>
+      <div class="math-block">$$H_{out}=\left\lfloor\frac{H_{in}-k+2p}{s}\right\rfloor+1$$</div>
+      <div class="eq-chart" id="eq-cnn-dimensions"></div>
+
+      <div class="math-block-title">Reducción Espacial (Max Pooling)</div>
+      <div class="math-block">$$P(i,j)=\max_{(m,n)\in\mathcal{R}_{ij}}F(m,n)$$</div>
+      <div class="eq-chart" id="eq-cnn-maxpool"></div>
+    </div>
+
+    <div class="card accent-top" style="--card-top:var(--cnn)">
+      <div class="card-h"><span class="card-h-dot"></span>Sesgo Inductivo y Estabilización</div>
+
+      <div class="math-block-title">Batch Normalization (Capa $l$)</div>
+      <div class="math-block">$$\hat{x}=\frac{x-\mu_{\mathcal{B}}}{\sqrt{\sigma^2_{\mathcal{B}}+\varepsilon}},\quad y=\gamma\hat{x}+\beta$$</div>
+      <div class="eq-chart" id="eq-cnn-batchnorm"></div>
+
+      <div class="hl-box" style="margin-top:14px">
+        <strong>Sesgo Inductivo (Inductive Bias) Espacial:</strong>
+        <p style="margin:6px 0;line-height:1.5">
+          A diferencia de MLP, las CNNs asumen dos propiedades fundamentales del mundo visual:
+        </p>
+        <ul style="margin:6px 0 0 14px;padding:0;line-height:1.5">
+          <li><strong>Localidad Espacial:</strong> Las características relevantes están compuestas por píxeles cercanos (capturados por el tamaño del kernel $k\times k$).</li>
+          <li><strong>Invarianza a Traslación:</strong> Si una característica útil aparece en una esquina, el mismo filtro (pesos compartidos) la detectará en cualquier otra posición de la imagen.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② ESQUEMA -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">② Esquema de Capas</div><div class="sec-div-line"></div></div>
+
+  <div style="width: 100%; margin-bottom: 30px;">
+    <div class="card accent-top diagram-box" style="--card-top:var(--cnn); padding: 30px 20px;">
+      <div class="card-h"><span class="card-h-dot"></span>Pipeline CNN Clásico</div>
+      <svg class="diagram-svg" viewBox="0 70 520 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 850px; margin: 0 auto; display: block;">
+        <defs>
+          <marker id="ac" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="#5B9BD5" opacity=".8"/>
+          </marker>
+          <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5B9BD5" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#306594" stop-opacity=".15"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Input Image stack -->
+        <rect x="10"  y="120" width="52" height="52" rx="4" fill="#5B9BD515" stroke="#5B9BD5" stroke-width="1.5"/>
+        <rect x="16"  y="114" width="52" height="52" rx="4" fill="#5B9BD510" stroke="#5B9BD5" stroke-width="1"  stroke-dasharray="3"/>
+        <rect x="22"  y="108" width="52" height="52" rx="4" fill="#5B9BD508" stroke="#5B9BD5" stroke-width=".8" stroke-dasharray="3"/>
+        <text x="36" y="152" fill="#5B9BD5" font-size="10" font-weight="700" font-family="Inter" text-anchor="middle">IMG</text>
+        <text x="36" y="196" fill="#7A90B8" font-size="8" text-anchor="middle" font-family="JetBrains Mono">H×W×3</text>
+
+        <!-- Arrow 1 -->
+        <path d="M 78 152 L 108 152" stroke="#5B9BD5" stroke-width="1.5" marker-end="url(#ac)"/>
+        <text x="93" y="143" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">conv</text>
+        <text x="93" y="162" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">+ReLU</text>
+
+        <!-- Feature maps 1 -->
+        <rect x="110" y="100" width="46" height="46" rx="3" fill="url(#cg)" stroke="#5B9BD5" stroke-width="1.5"/>
+        <rect x="117" y="107" width="46" height="46" rx="3" fill="#5B9BD510" stroke="#5B9BD5" stroke-width="1"/>
+        <rect x="124" y="114" width="46" height="46" rx="3" fill="#5B9BD508" stroke="#5B9BD5" stroke-width=".8"/>
+        <text x="133" y="128" fill="#5B9BD5" font-size="9" font-weight="700" font-family="Inter" text-anchor="middle">Conv</text>
+        <text x="133" y="141" fill="#5B9BD5" font-size="8" font-family="Inter" text-anchor="middle">ReLU</text>
+        <text x="133" y="165" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">×32</text>
+
+        <!-- Arrow pool -->
+        <path d="M 172 145 L 200 145" stroke="#5B9BD5" stroke-width="1.5" marker-end="url(#ac)"/>
+        <text x="186" y="136" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">pool</text>
+
+        <!-- Pooled -->
+        <rect x="202" y="118" width="36" height="36" rx="3" fill="#0078A020" stroke="#5B9BD5" stroke-width="1.5"/>
+        <rect x="208" y="124" width="36" height="36" rx="3" fill="#0078A015" stroke="#5B9BD5" stroke-width="1"/>
+        <text x="220" y="140" fill="#5B9BD5" font-size="8" font-weight="700" font-family="Inter" text-anchor="middle">Pool</text>
+        <text x="220" y="170" fill="#7A90B8" font-size="8" text-anchor="middle" font-family="JetBrains Mono">H/2×W/2</text>
+
+        <!-- Arrow conv2 -->
+        <path d="M 246 140 L 274 140" stroke="#5B9BD5" stroke-width="1.5" marker-end="url(#ac)"/>
+        <text x="260" y="131" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">conv</text>
+        <text x="260" y="150" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">+BN</text>
+
+        <!-- Feature maps 2 -->
+        <rect x="276" y="106" width="36" height="36" rx="3" fill="url(#cg)" stroke="#5B9BD5" stroke-width="1.5"/>
+        <rect x="282" y="112" width="36" height="36" rx="3" fill="#5B9BD512" stroke="#5B9BD5" stroke-width="1"/>
+        <text x="294" y="128" fill="#5B9BD5" font-size="8" font-weight="700" font-family="Inter" text-anchor="middle">Conv</text>
+        <text x="294" y="155" fill="#7A90B8" font-size="8" text-anchor="middle" font-family="JetBrains Mono">×64</text>
+
+        <!-- Arrow pool2 -->
+        <path d="M 320 133 L 346 133" stroke="#5B9BD5" stroke-width="1.5" marker-end="url(#ac)"/>
+        <text x="333" y="124" fill="#7A90B8" font-size="8" font-family="JetBrains Mono" text-anchor="middle">pool</text>
+
+        <!-- Pooled 2 -->
+        <rect x="348" y="116" width="28" height="28" rx="3" fill="#0078A025" stroke="#5B9BD5" stroke-width="1.5"/>
+        <text x="362" y="134" fill="#5B9BD5" font-size="7" font-weight="700" text-anchor="middle" font-family="Inter">Pool</text>
+        <text x="362" y="156" fill="#7A90B8" font-size="7" text-anchor="middle" font-family="JetBrains Mono">H/4</text>
+
+        <!-- Flatten -->
+        <path d="M 378 130 L 400 130" stroke="#5B9BD5" stroke-width="1.5" marker-end="url(#ac)"/>
+        <text x="389" y="121" fill="#7A90B8" font-size="7" font-family="JetBrains Mono" text-anchor="middle">flatten</text>
+
+        <!-- FC Bar -->
+        <rect x="402" y="90" width="22" height="96" rx="4" fill="#5B9BD520" stroke="#5B9BD5" stroke-width="1.5"/>
+        <text x="413" y="196" fill="#7A90B8" font-size="8" text-anchor="middle" font-family="Inter">FC</text>
+
+        <!-- Output -->
+        <path d="M 426 130 L 450 130" stroke="#5B9BD5" stroke-width="1.5" marker-end="url(#ac)"/>
+        <circle cx="464" cy="115" r="10" fill="#5B9BD525" stroke="#5B9BD5" stroke-width="1.5"/>
+        <circle cx="464" cy="130" r="10" fill="#5B9BD525" stroke="#5B9BD5" stroke-width="1.5"/>
+        <circle cx="464" cy="145" r="10" fill="#5B9BD525" stroke="#5B9BD5" stroke-width="1.5"/>
+        <text x="490" y="118" fill="#7A90B8" font-size="8" font-family="Inter">y₁</text>
+        <text x="490" y="133" fill="#7A90B8" font-size="8" font-family="Inter">y₂</text>
+        <text x="490" y="148" fill="#7A90B8" font-size="8" font-family="Inter">y₃</text>
+        <text x="464" y="166" fill="#7A90B8" font-size="8" text-anchor="middle" font-family="Inter">Softmax</text>
+
+        <!-- labels bottom -->
+        <text x="36"  y="90"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">Imagen</text>
+        <text x="144" y="90"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">Conv+ReLU</text>
+        <text x="220" y="90"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">MaxPool</text>
+        <text x="294" y="90"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">Conv+BN</text>
+        <text x="362" y="90"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">Pool</text>
+        <text x="413" y="82"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">FC+ReLU</text>
+        <text x="464" y="82"  text-anchor="middle" fill="#7A90B8" font-size="8" font-family="Inter">Output</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ③ SUBDIVISIONES CNN -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">③ Subdivisiones y Arquitecturas Famosas</div><div class="sec-div-line"></div></div>
+  <div class="g4">
+    <div class="sub-arch">
+      <div class="sub-arch-name">ResNet<span class="version-badge">Residual</span></div>
+      <div class="sub-arch-desc">Introduce skip connections que suman la entrada al bloque. Resuelve el problema de degradación en redes muy profundas (50–1000+ capas).</div>
+      <div class="sub-chart-placeholder" id="sub-chart-resnet"></div>
+      <div class="math-block">$$y=F(x,\{W_i\})+x$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">DenseNet<span class="version-badge">Dense Conn.</span></div>
+      <div class="sub-arch-desc">Cada capa recibe concatenados los feature maps de todas las anteriores. Máxima reutilización de características. Eficiente en parámetros.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-densenet"></div>
+      <div class="math-block">$$x_l=H_l\!\left([x_0,x_1,\ldots,x_{l-1}]\right)$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">U-Net<span class="version-badge">Segmentación</span></div>
+      <div class="sub-arch-desc">Arquitectura encoder-decoder con skip connections entre niveles simétricos. Recupera la resolución espacial completa para segmentación pixel a pixel.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-unet"></div>
+      <div class="math-block">$$\hat{y}=\text{Dec}([E_l,\text{Up}(\hat{y}_{l+1})])$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">YOLO<span class="version-badge">Detección</span></div>
+      <div class="sub-arch-desc">You Only Look Once. Una sola pasada por la red predice cajas y clases. Regresión directa de $[x,y,w,h,\text{conf},P(c)]$ por celda de grilla.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-yolo"></div>
+      <div class="math-block">$$\mathcal{L}=\mathcal{L}_{xy}+\mathcal{L}_{wh}+\mathcal{L}_{obj}+\mathcal{L}_{cls}$$</div>
+    </div>
+  </div>
+
+  <!-- ④ APLICACIONES CNN -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">④ Aplicaciones Representativas</div><div class="sec-div-line"></div></div>
+  <div class="g2">
+    <div class="sub-arch">
+      <div class="sub-arch-name">🖼️ Clasificación y Diagnóstico Visual</div>
+      <div class="sub-arch-desc">Identificación y asignación de categorías globales a imágenes completas o regiones de interés.</div>
+      <div style="font-size:0.76rem;color:var(--cnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Clasificación automatizada de lesiones cutáneas (benignas o malignas) en imágenes dermatológicas usando ResNet.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🎯 Detección de Objetos en Tiempo Real</div>
+      <div class="sub-arch-desc">Localización espacial mediante cajas delimitadoras (bounding boxes) y clasificación simultánea de múltiples objetos.</div>
+      <div style="font-size:0.76rem;color:var(--cnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Detección de peatones, ciclistas e infraestructuras en el flujo de video frontal de un automóvil autónomo usando YOLO.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🏥 Segmentación Semántica y Médica</div>
+      <div class="sub-arch-desc">Etiquetado de clase individual a nivel de píxel para aislar formas anatómicas de alta precisión estructural.</div>
+      <div style="font-size:0.76rem;color:var(--cnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Delimitación milimétrica de contornos de tumores cerebrales en resonancias magnéticas (MRI) usando U-Net para radioterapia.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🔊 Procesamiento de Señales 2D (Espectrogramas)</div>
+      <div class="sub-arch-desc">Análisis de espectrogramas de audio que mapean frecuencia y tiempo como si fuesen canales de una imagen.</div>
+      <div style="font-size:0.76rem;color:var(--cnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Clasificación acústica para el monitoreo forestal pasivo mediante el reconocimiento de cantos de aves silvestres.
+      </div>
+    </div>
+  </div>
+
+</section><!-- /sec-cnn -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+  ███████  SECCIÓN 3 — RNN / LSTM / GRU
+══════════════════════════════════════════════════════════════ -->
+<section class="sec" id="sec-rnn"
+  style="--dom-color:var(--rnn);--dom-bg:var(--rnn-bg);--dom-glow:var(--rnn-glow);--dom-line:var(--rnn-line)">
+
+  <div class="domain-header">
+    <div class="dom-icon">🔄</div>
+    <div class="dom-body">
+      <div class="dom-tag">Arquitectura 3 de 4 &nbsp;·&nbsp; Recurrent Neural Network</div>
+      <h2 class="dom-title">Redes Neuronales Recurrentes (RNN / LSTM / GRU)</h2>
+      <p class="dom-desc">
+        Diseñadas para datos <strong>secuenciales</strong>. La salida depende del instante actual
+        <em>y de todo el pasado</em> a través de un estado oculto $h_t$ que funciona como memoria.
+        La misma función parametrizada se aplica en cada paso de tiempo. Las variantes con puertas
+        (LSTM, GRU) resuelven el <strong>problema del gradiente desvanecido</strong> del RNN vanilla.
+      </p>
+    </div>
+    <div class="dom-badge">
+      <span>🧩</span>Sequential<br/>Memory
+    </div>
+  </div>
+
+  <!-- ① MATEMÁTICA -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">① Fundamento Matemático</div><div class="sec-div-line"></div></div>
+
+  <div class="g2">
+    <!-- RNN Vanilla + Desafío del Gradiente -->
+    <div class="card accent-top" style="--card-top:var(--rnn)">
+      <div class="card-h"><span class="card-h-dot"></span>Modelo Recurrente Fundamental (Vanilla RNN)</div>
+
+      <div class="math-block-title">Propagación del Estado Oculto</div>
+      <div class="math-block">$$h_t=f\left(W_{xh}\,x_t + W_{hh}\,h_{t-1} + b_h\right)$$</div>
+      <p style="font-size:.74rem;color:var(--tx-4);margin:3px 0 12px 4px">donde $h_t$ es la memoria temporal y $f$ es usualmente $\tanh$.</p>
+      <div class="eq-chart" id="eq-rnn-hidden"></div>
+
+      <div class="math-block-title">Salida de la Red en el tiempo $t$</div>
+      <div class="math-block">$$y_t=W_{hy}\,h_t+b_y$$</div>
+      <div class="eq-chart" id="eq-rnn-output"></div>
+
+      <div class="math-block-title">El Desafío: Desvanecimiento del Gradiente</div>
+      <div class="math-block">$$\frac{\partial h_t}{\partial h_k}=\prod_{\tau=k+1}^{t}W_{hh}^\top\text{diag}\left[f'\left(h_{\tau-1}\right)\right]$$</div>
+      <div class="eq-chart" id="eq-rnn-gradient-problem"></div>
+      <div class="hl-box" style="margin-top:10px">
+        <strong>Análisis:</strong> Al multiplicar recursivamente $W_{hh}$ a lo largo de $T$ pasos, si la norma es menor que 1, el gradiente decae exponencialmente a cero ($\to 0$), impidiendo aprender dependencias de largo plazo.
+      </div>
+    </div>
+
+    <!-- LSTM & GRU: Compuertas -->
+    <div class="card accent-top" style="--card-top:var(--rnn)">
+      <div class="card-h"><span class="card-h-dot"></span>Mecanismo de Compuertas (LSTM y GRU)</div>
+
+      <div class="math-block-title">LSTM (Hochreiter & Schmidhuber, 1997)</div>
+      <p style="font-size:.74rem;color:var(--tx-3);margin-bottom:6px">
+        Introduce un <strong>Cell State ($C_t$)</strong> (vía aditiva libre de atenuación) regulado por tres compuertas:
+      </p>
+      <div class="math-block" style="font-size:0.85rem">
+        $$f_t = \sigma(W_f [h_{t-1}, x_t] + b_f) \quad \text{(olvido)}$$
+        $$i_t = \sigma(W_i [h_{t-1}, x_t] + b_i) \quad \text{(entrada)}$$
+        $$C_t = f_t \odot C_{t-1} + i_t \odot \tanh(W_c [h_{t-1}, x_t] + b_c)$$
+        $$h_t = \sigma(W_o [h_{t-1}, x_t] + b_o) \odot \tanh(C_t) \quad \text{(salida)}$$
+      </div>
+
+      <div style="border-top:1px dashed var(--rnn-line);margin:12px 0"></div>
+
+      <div class="math-block-title">GRU — Gated Recurrent Unit (Cho et al., 2014)</div>
+      <p style="font-size:.74rem;color:var(--tx-3);margin-bottom:6px">
+        Fusión más eficiente de compuertas sin estado de celda independiente:
+      </p>
+      <div class="math-block" style="font-size:0.85rem">
+        $$z_t = \sigma(W_z [h_{t-1}, x_t] + b_z) \quad \text{(actualización)}$$
+        $$r_t = \sigma(W_r [h_{t-1}, x_t] + b_r) \quad \text{(reinicio)}$$
+        $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tanh(W [r_t \odot h_{t-1}, x_t] + b)$$
+      </div>
+      <p style="font-size:.74rem;color:var(--tx-4);margin-top:6px">
+        <strong>Ventaja GRU:</strong> Elimina el estado $C_t$ y reduce parámetros en un ~33%, logrando velocidad con desempeño similar.
+      </p>
+    </div>
+  </div>
+
+  <!-- ② ESQUEMA DE CAPAS -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">② Esquema de Capas</div><div class="sec-div-line"></div></div>
+
+  <div style="width: 100%; margin-bottom: 30px;">
+    <div class="card accent-top diagram-box" style="--card-top:var(--rnn); padding: 30px 20px;">
+      <div class="card-h"><span class="card-h-dot"></span>RNN Desenrollado en el Tiempo</div>
+      <svg class="diagram-svg" viewBox="0 65 520 260" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 850px; margin: 0 auto; display: block;">
+        <defs>
+          <marker id="ar" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="#548235" opacity=".85"/>
+          </marker>
+          <marker id="ar2" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="#54823560"/>
+          </marker>
+          <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#548235" stop-opacity=".25"/>
+            <stop offset="100%" stop-color="#33541E" stop-opacity=".1"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Cells -->
+        <rect x="10"  y="108" width="88" height="78" rx="10" fill="#54823508" stroke="#548235" stroke-width="1.5"/>
+        <text x="54" y="143" text-anchor="middle" fill="#548235" font-size="12" font-weight="700" font-family="Inter">RNN</text>
+        <text x="54" y="162" text-anchor="middle" fill="#548235" font-size="10" font-family="JetBrains Mono">t−1</text>
+
+        <rect x="166" y="108" width="88" height="78" rx="10" fill="url(#rg)" stroke="#548235" stroke-width="2.5"/>
+        <text x="210" y="143" text-anchor="middle" fill="#548235" font-size="12" font-weight="700" font-family="Inter">RNN</text>
+        <text x="210" y="162" text-anchor="middle" fill="#548235" font-size="10" font-family="JetBrains Mono">t</text>
+
+        <rect x="322" y="108" width="88" height="78" rx="10" fill="#54823508" stroke="#548235" stroke-width="1.5"/>
+        <text x="366" y="143" text-anchor="middle" fill="#548235" font-size="12" font-weight="700" font-family="Inter">RNN</text>
+        <text x="366" y="162" text-anchor="middle" fill="#548235" font-size="10" font-family="JetBrains Mono">t+1</text>
+
+        <!-- h_t arrows -->
+        <path d="M0 147 L8 147" stroke="#548235" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="4"/>
+        <path d="M100 147 L164 147" stroke="#548235" stroke-width="2.5" marker-end="url(#ar)"/>
+        <path d="M256 147 L320 147" stroke="#548235" stroke-width="2.5" marker-end="url(#ar)"/>
+        <path d="M412 147 L440 147" stroke="#548235" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="4"/>
+        <text x="128" y="137" text-anchor="middle" fill="#548235" font-size="10" font-family="Inter" font-style="italic">h<tspan dy="3.5" font-size="7.5" font-style="normal">t−1</tspan></text>
+        <text x="284" y="137" text-anchor="middle" fill="#548235" font-size="10" font-family="Inter" font-style="italic">h<tspan dy="3.5" font-size="7.5" font-style="normal">t</tspan></text>
+        <text x="430" y="137" text-anchor="middle" fill="#548235" font-size="10" font-family="Inter" font-style="italic">h<tspan dy="3.5" font-size="7.5" font-style="normal">t+1</tspan></text>
+
+        <!-- x inputs -->
+        <path d="M54 200 L54 188" stroke="#54823570" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <path d="M210 200 L210 188" stroke="#54823570" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <path d="M366 200 L366 188" stroke="#54823570" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <text x="54"  y="215" text-anchor="middle" fill="#4B5563" font-size="10" font-family="Inter" font-style="italic">x<tspan dy="3.5" font-size="7.5" font-style="normal">t−1</tspan></text>
+        <text x="210" y="215" text-anchor="middle" fill="#4B5563" font-size="10" font-family="Inter" font-style="italic">x<tspan dy="3.5" font-size="7.5" font-style="normal">t</tspan></text>
+        <text x="366" y="215" text-anchor="middle" fill="#4B5563" font-size="10" font-family="Inter" font-style="italic">x<tspan dy="3.5" font-size="7.5" font-style="normal">t+1</tspan></text>
+
+        <!-- y outputs -->
+        <path d="M54  106 L54  90" stroke="#54823570" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <path d="M210 106 L210 90" stroke="#54823570" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <path d="M366 106 L366 90" stroke="#54823570" stroke-width="1.5" marker-end="url(#ar2)"/>
+        <text x="54"  y="82"  text-anchor="middle" fill="#4B5563" font-size="10" font-family="Inter" font-style="italic">y<tspan dy="3.5" font-size="7.5" font-style="normal">t−1</tspan></text>
+        <text x="210" y="82"  text-anchor="middle" fill="#4B5563" font-size="10" font-family="Inter" font-style="italic">y<tspan dy="3.5" font-size="7.5" font-style="normal">t</tspan></text>
+        <text x="366" y="82"  text-anchor="middle" fill="#4B5563" font-size="10" font-family="Inter" font-style="italic">y<tspan dy="3.5" font-size="7.5" font-style="normal">t+1</tspan></text>
+
+        <!-- LSTM gates inset -->
+        <rect x="10" y="238" width="500" height="78" rx="10" fill="var(--bg-surface)" stroke="var(--rnn-line)" stroke-width="1"/>
+        <text x="260" y="256" text-anchor="middle" fill="var(--rnn)" font-size="10" font-weight="700" font-family="Inter" letter-spacing=".08em">CELDA LSTM — FLUJO DE INFORMACIÓN</text>
+
+        <rect x="20"  y="262" width="74" height="44" rx="6" fill="var(--bg-base)" stroke="var(--rnn-line)" stroke-width="1"/>
+        <text x="57" y="280" text-anchor="middle" fill="var(--rnn)" font-size="9" font-weight="700" font-family="Inter">Forget</text>
+        <text x="57" y="296" text-anchor="middle" fill="#4B5563" font-size="8.5" font-family="Inter" font-style="italic">f<tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"> = σ(·)</tspan></text>
+
+        <rect x="106" y="262" width="74" height="44" rx="6" fill="var(--bg-base)" stroke="var(--rnn-line)" stroke-width="1"/>
+        <text x="143" y="280" text-anchor="middle" fill="var(--rnn)" font-size="9" font-weight="700" font-family="Inter">Input</text>
+        <text x="143" y="296" text-anchor="middle" fill="#4B5563" font-size="8.5" font-family="Inter" font-style="italic">i<tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"> ⊙ </tspan>C̃<tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"></tspan></text>
+
+        <rect x="192" y="262" width="92" height="44" rx="6" fill="var(--bg-base)" stroke="var(--rnn-line)" stroke-width="1.5"/>
+        <text x="238" y="280" text-anchor="middle" fill="var(--rnn)" font-size="9" font-weight="700" font-family="Inter">Cell State</text>
+        <text x="238" y="296" text-anchor="middle" fill="#4B5563" font-size="8.5" font-family="Inter" font-style="italic">C<tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"> = f ⊙ C</tspan><tspan dy="2" font-size="6.5" font-style="normal">t−1</tspan><tspan dy="-2" font-style="normal"> + i ⊙ C̃</tspan></text>
+
+        <rect x="296" y="262" width="74" height="44" rx="6" fill="var(--bg-base)" stroke="var(--rnn-line)" stroke-width="1"/>
+        <text x="333" y="280" text-anchor="middle" fill="var(--rnn)" font-size="9" font-weight="700" font-family="Inter">Output</text>
+        <text x="333" y="296" text-anchor="middle" fill="#4B5563" font-size="8.5" font-family="Inter" font-style="italic">o<tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"> = σ(·)</tspan></text>
+
+        <rect x="382" y="262" width="118" height="44" rx="6" fill="var(--bg-base)" stroke="var(--rnn-line)" stroke-width="1.5"/>
+        <text x="441" y="280" text-anchor="middle" fill="var(--rnn)" font-size="9" font-weight="700" font-family="Inter">Hidden State</text>
+        <text x="441" y="296" text-anchor="middle" fill="#4B5563" font-size="8.5" font-family="Inter" font-style="italic">h<tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"> = o</tspan><tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal"> ⊙ tanh(C</tspan><tspan dy="2" font-size="6.5" font-style="normal">t</tspan><tspan dy="-2" font-style="normal">)</tspan></text>
+
+        <!-- arrows between gates -->
+        <path d="M96 283 L104 283" stroke="#548235" stroke-width="1" marker-end="url(#ar)"/>
+        <path d="M182 283 L190 283" stroke="#548235" stroke-width="1" marker-end="url(#ar)"/>
+        <path d="M286 283 L294 283" stroke="#548235" stroke-width="1" marker-end="url(#ar)"/>
+        <path d="M372 283 L380 283" stroke="#548235" stroke-width="1" marker-end="url(#ar)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ③ SUBDIVISIONES -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">③ Subdivisiones y Variantes</div><div class="sec-div-line"></div></div>
+  <div class="g4">
+    <div class="sub-arch">
+      <div class="sub-arch-name">Vanilla RNN<span class="version-badge">Base</span></div>
+      <div class="sub-arch-desc">Modelo recurrente básico. Fácil de implementar. Sufre gradiente desvanecido para $T>20$. Útil para secuencias cortas simples.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-rnn-vanilla"></div>
+      <div class="math-block">$$h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b_h)$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">LSTM<span class="version-badge">Hochreiter 1997</span></div>
+      <div class="sub-arch-desc">Long Short-Term Memory. Estado de celda $C_t$ que fluye con modificaciones controladas por puertas. Resuelve gradiente desvanecido. Estándar de la industria.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-rnn-lstm"></div>
+      <div class="math-block">$$C_t=f_t\odot C_{t-1}+i_t\odot\tilde{C}_t$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">GRU<span class="version-badge">Cho 2014</span></div>
+      <div class="sub-arch-desc">Versión simplificada del LSTM con 2 puertas. Fusiona forget e input en una sola update gate. Menor costo computacional y similar desempeño.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-rnn-gru"></div>
+      <div class="math-block">$$h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde{h}_t$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">BiRNN / BiLSTM<span class="version-badge">Bidireccional</span></div>
+      <div class="sub-arch-desc">Procesa la secuencia en ambas direcciones. Captura contexto futuro además del pasado. Esencial para NER, POS y comprensión del lenguaje.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-rnn-birnn"></div>
+      <div class="math-block">$$h_t=[\overrightarrow{h}_t;\overleftarrow{h}_t]\in\mathbb{R}^{2d_h}$$</div>
+    </div>
+  </div>
+
+  <!-- ④ APLICACIONES -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">④ Aplicaciones Representativas</div><div class="sec-div-line"></div></div>
+  <div class="g2">
+    <div class="sub-arch">
+      <div class="sub-arch-name">📈 Series Temporales y Pronóstico</div>
+      <div class="sub-arch-desc">Predicción de valores numéricos futuros basándose en secuencias históricas cronológicamente ordenadas.</div>
+      <div style="font-size:0.76rem;color:var(--rnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Pronóstico de la demanda de energía de una red eléctrica regional para las siguientes 24 horas usando celdas GRU.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🩺 Procesamiento de Bioseñales Médicas</div>
+      <div class="sub-arch-desc">Análisis de señales fisiológicas continuas en el tiempo para la detección preventiva de patologías.</div>
+      <div style="font-size:0.76rem;color:var(--rnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Detección automática en tiempo real de anomalías cardíacas (como arritmias) en registros electrocardiográficos (ECG) mediante BiLSTM.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🗣️ Transcripción y Reconocimiento de Voz</div>
+      <div class="sub-arch-desc">Procesamiento de espectrogramas acústicos secuenciales para mapearlos a palabras y texto correspondiente.</div>
+      <div style="font-size:0.76rem;color:var(--rnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Transcripción de dictados de voz médica a texto mediante arquitecturas recurrentes de clasificación temporal (CTC).
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">🧬 Modelado de Secuencias Genómicas</div>
+      <div class="sub-arch-desc">Modelado de la composición e interacciones de nucleótidos organizados secuencialmente en el genoma.</div>
+      <div style="font-size:0.76rem;color:var(--rnn-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Predicción de sitios de unión a proteínas o empalme en cadenas lineales de ARN mensajero mediante redes recurrentes apiladas.
+      </div>
+    </div>
+  </div>
+
+</section><!-- /sec-rnn -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+  ███████  SECCIÓN 4 — TRANSFORMERS / ATENCIÓN
+══════════════════════════════════════════════════════════════ -->
+<section class="sec" id="sec-att"
+  style="--dom-color:var(--att);--dom-bg:var(--att-bg);--dom-glow:var(--att-glow);--dom-line:var(--att-line)">
+
+  <div class="domain-header">
+    <div class="dom-icon">✨</div>
+    <div class="dom-body">
+      <div class="dom-tag">Arquitectura 4 de 4 &nbsp;·&nbsp; Attention / Transformer</div>
+      <h2 class="dom-title">Mecanismos de Atención &amp; Transformers</h2>
+      <p class="dom-desc">
+        Vaswani et al. (2017) — <em>"Attention Is All You Need"</em>. Reemplaza recurrencia y convolución
+        con <strong>self-attention</strong>, permitiendo procesamiento completamente paralelo. Todo token
+        puede atender directamente a cualquier otro en $O(1)$ pasos. Base de GPT, BERT, LLaMA, Gemini y los
+        modelos multimodales modernos. <strong>Dominantes en IA 2024–2026</strong>.
+      </p>
+    </div>
+    <div class="dom-badge">
+      <span>⚡</span>Parallel<br/>Global Ctx
+    </div>
+  </div>
+
+  <!-- ① MATEMÁTICA -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">① Fundamento Matemático</div><div class="sec-div-line"></div></div>
+
+  <div class="g2">
+    <!-- Mecanismo de Atención y Multi-Head -->
+    <div class="card accent-top" style="--card-top:var(--att)">
+      <div class="card-h"><span class="card-h-dot"></span>Self-Attention y Multi-Head Attention</div>
+
+      <div class="math-block-title">Scaled Dot-Product Attention (Vaswani et al., 2017)</div>
+      <div class="math-block">$$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
+      <p style="font-size:.74rem;color:var(--tx-4);margin:3px 0 12px 4px">
+        donde $Q$ (Query), $K$ (Key) y $V$ (Value) son proyecciones lineales de la entrada: $Q=XW^Q$, $K=XW^K$, $V=XW^V$.
+      </p>
+      <div class="eq-chart" id="eq-transformer-scaled-dot"></div>
+
+      <div class="math-block-title">Multi-Head Attention (Atención Multi-Cabeza)</div>
+      <div class="math-block" style="font-size:0.85rem">
+        $$\text{head}_i=\text{Attention}(QW_i^Q,\,KW_i^K,\,VW_i^V)$$
+        $$\text{MHA}(Q,K,V)=\text{Concat}(\text{head}_1,\ldots,\text{head}_h)\,W^O$$
+      </div>
+      <div class="eq-chart" id="eq-transformer-mha"></div>
+      <div class="hl-box" style="margin-top:10px">
+        <strong>Ventaja:</strong> Permite al modelo atender simultáneamente a información de diferentes subespacios de representación en distintas posiciones.
+      </div>
+    </div>
+
+    <!-- Bloque Transformer + Posicional -->
+    <div class="card accent-top" style="--card-top:var(--att)">
+      <div class="card-h"><span class="card-h-dot"></span>Codificación Posicional y Bloque Completo</div>
+
+      <div class="math-block-title">Codificación Posicional (Positional Encoding)</div>
+      <p style="font-size:.74rem;color:var(--tx-3);margin-bottom:6px">
+        Dado que MHA es <strong>invariante a permutaciones</strong> (trata la entrada como un conjunto), se debe inyectar orden secuencial sumando señales sinusoidales:
+      </p>
+      <div class="math-block" style="font-size:0.85rem">
+        $$\text{PE}(pos,2i)=\sin\left(\frac{pos}{10000^{2i/d}}\right), \quad \text{PE}(pos,2i+1)=\cos\left(\frac{pos}{10000^{2i/d}}\right)$$
+      </div>
+      <div class="eq-chart" id="eq-transformer-pe-sinusoidal"></div>
+
+      <div class="math-block-title">Estructura del Bloque (Norm. Previa / Pre-LN)</div>
+      <div class="math-block" style="font-size:0.85rem">
+        $$x'=x+\text{MHA}(\text{LN}(x))$$
+        $$x''=x'+\text{FFN}(\text{LN}(x'))$$
+      </div>
+      <div class="eq-chart" id="eq-transformer-block"></div>
+      <p style="font-size:.74rem;color:var(--tx-4);margin-top:6px">
+        <strong>Complejidad por Capa:</strong> $O(n^2 \cdot d)$ en atención global. Permite paralelización masiva de la secuencia, superando la naturaleza secuencial $O(n)$ paso a paso de las RNN.
+      </p>
+    </div>
+  </div>
+
+  <!-- ② ESQUEMA -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">② Esquema de Capas</div><div class="sec-div-line"></div></div>
+
+  <div class="g-diag">
+    <div class="card accent-top diagram-box" style="--card-top:var(--att)">
+      <div class="card-h"><span class="card-h-dot"></span>Encoder Block — Transformer Original</div>
+      <svg class="diagram-svg" viewBox="0 0 340 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="aa" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="#7030A0" opacity=".9"/>
+          </marker>
+          <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7030A0" stop-opacity=".3"/>
+            <stop offset="100%" stop-color="#481B6B" stop-opacity=".1"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Input -->
+        <rect x="85" y="8" width="170" height="38" rx="7" fill="#7030A015" stroke="#7030A0" stroke-width="1.5"/>
+        <text x="170" y="32" text-anchor="middle" fill="#7030A0" font-size="11" font-weight="700" font-family="Inter">Input Embedding</text>
+
+        <path d="M170 48 L170 66" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- Positional Encoding -->
+        <rect x="85" y="68" width="170" height="34" rx="7" fill="#7030A010" stroke="#7030A080" stroke-width="1"/>
+        <text x="170" y="90" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="Inter">Positional Encoding</text>
+
+        <path d="M170 104 L170 120" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- Encoder border -->
+        <rect x="22" y="124" width="296" height="308" rx="14" fill="#7030A004" stroke="#7030A035" stroke-width="1" stroke-dasharray="6"/>
+        <text x="170" y="140" text-anchor="middle" fill="#7030A060" font-size="9" font-weight="700" font-family="Inter" letter-spacing=".1em">ENCODER BLOCK × N</text>
+
+        <!-- Layer Norm 1 -->
+        <rect x="80" y="146" width="180" height="30" rx="6" fill="#7030A012" stroke="#7030A060" stroke-width="1"/>
+        <text x="170" y="166" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="Inter">Layer Normalization</text>
+
+        <path d="M170 178 L170 194" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- Multi-Head Attention -->
+        <rect x="45" y="196" width="250" height="66" rx="9" fill="url(#ag)" stroke="#7030A0" stroke-width="2"/>
+        <text x="170" y="222" text-anchor="middle" fill="#7030A0" font-size="12" font-weight="700" font-family="Inter">Multi-Head Attention</text>
+        <text x="100" y="252" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="JetBrains Mono">Q</text>
+        <text x="170" y="252" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="JetBrains Mono">K</text>
+        <text x="240" y="252" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="JetBrains Mono">V</text>
+        <line x1="100" y1="245" x2="100" y2="262" stroke="#7030A060" stroke-width="1"/>
+        <line x1="170" y1="245" x2="170" y2="262" stroke="#7030A060" stroke-width="1"/>
+        <line x1="240" y1="245" x2="240" y2="262" stroke="#7030A060" stroke-width="1"/>
+
+        <path d="M170 264 L170 280" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- Residual 1 -->
+        <path d="M40 161 L24 161 L24 288 L40 288" stroke="#7030A040" stroke-width="1" stroke-dasharray="4"/>
+        <text x="14" y="228" fill="#7030A040" font-size="8" transform="rotate(-90,14,228)" font-family="Inter">+</text>
+
+        <!-- Add & Norm -->
+        <rect x="80" y="282" width="180" height="30" rx="6" fill="#7030A012" stroke="#7030A060" stroke-width="1"/>
+        <text x="170" y="302" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="Inter">Add &amp; LayerNorm</text>
+
+        <path d="M170 314 L170 330" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- FFN -->
+        <rect x="50" y="332" width="240" height="58" rx="9" fill="#7030A015" stroke="#7030A0" stroke-width="1.5"/>
+        <text x="170" y="356" text-anchor="middle" fill="#7030A0" font-size="11" font-weight="600" font-family="Inter">Feed-Forward Network</text>
+        <text x="170" y="378" text-anchor="middle" fill="#7A90B8" font-size="9" font-family="JetBrains Mono">FFN(x) = max(0,xW₁+b₁)W₂+b₂</text>
+
+        <path d="M170 392 L170 406" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- Residual 2 -->
+        <path d="M300 297 L318 297 L318 414 L300 414" stroke="#7030A040" stroke-width="1" stroke-dasharray="4"/>
+
+        <!-- Add & Norm 2 -->
+        <rect x="80" y="408" width="180" height="30" rx="6" fill="#7030A012" stroke="#7030A060" stroke-width="1"/>
+        <text x="170" y="428" text-anchor="middle" fill="#9D6FBF" font-size="10" font-family="Inter">Add &amp; LayerNorm</text>
+
+        <path d="M170 440 L170 456" stroke="#7030A0" stroke-width="1.5" marker-end="url(#aa)"/>
+
+        <!-- Output -->
+        <rect x="85" y="458" width="170" height="36" rx="7" fill="#7030A025" stroke="#7030A0" stroke-width="1.5"/>
+        <text x="170" y="480" text-anchor="middle" fill="#7030A0" font-size="11" font-weight="700" font-family="Inter">Output Embeddings</text>
+      </svg>
+    </div>
+
+    <!-- Taxonomía y Optimizaciones -->
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card accent-top" style="--card-top:var(--att)">
+        <div class="card-h"><span class="card-h-dot"></span>Taxonomía del Ecosistema Transformer</div>
+        <table class="ptable">
+          <thead><tr><th>Tipo</th><th>Modelos Hito</th><th>Tareas Objetivo</th></tr></thead>
+          <tbody>
+            <tr><td>Encoder-Only</td><td>BERT, RoBERTa</td><td>Clasificación, NER, Extracción</td></tr>
+            <tr><td>Decoder-Only</td><td>GPT-4, LLaMA, Gemini</td><td>Generación autorregresiva</td></tr>
+            <tr><td>Enc-Dec</td><td>T5, BART</td><td>Traducción, Resumen de texto</td></tr>
+            <tr><td>Vision &amp; Multi</td><td>ViT, CLIP, Sora</td><td>Clasificación visual, Multimodal</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:.78rem;color:var(--tx-3);margin-top:10px;line-height:1.5">
+          <strong>Optimización de Contexto:</strong> Cómputos como <strong>FlashAttention</strong> (evita materializar la matriz de atención $n \times n$ en HBM) y **GQA** (Grouped-Query Attention) optimizan la caché KV, mitigando la complejidad cuadrática nativa y extendiendo el límite de tokens procesables.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ SUBDIVISIONES -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">③ Subdivisiones del Ecosistema</div><div class="sec-div-line"></div></div>
+  <div class="g4">
+    <div class="sub-arch">
+      <div class="sub-arch-name">BERT<span class="version-badge">Encoder-Only</span></div>
+      <div class="sub-arch-desc">Bidirectional Encoder Representations from Transformers. Pre-entrenado con MLM y NSP. Token [CLS] para clasificación. Base de cientos de modelos NLP.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-att-bert"></div>
+      <div class="math-block">$$\mathcal{L}_{MLM}=-\sum_{i\in\text{masked}}\log P(x_i|\hat{x})$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">GPT<span class="version-badge">Decoder-Only</span></div>
+      <div class="sub-arch-desc">Generative Pre-trained Transformer. Modelado de lenguaje autoregresivo con atención causal. GPT-4 ~1.8T params. Base de ChatGPT, Codex, DALL-E.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-att-gpt"></div>
+      <div class="math-block">$$P(x)=\prod_{t=1}^{T}P(x_t|x_1,\ldots,x_{t-1})$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">T5<span class="version-badge">Enc-Dec</span></div>
+      <div class="sub-arch-desc">Text-to-Text Transfer Transformer. Unifica todas las tareas NLP en formato texto-a-texto. Cross-attention entre encoder y decoder. FLAN-T5 con instrucciones.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-att-t5"></div>
+      <div class="math-block">$$\text{Attn}_{cross}(Q_{dec},K_{enc},V_{enc})$$</div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">ViT<span class="version-badge">Vision</span></div>
+      <div class="sub-arch-desc">Vision Transformer. Divide imagen en parches $16\times16$. Los trata como tokens de texto. Supera a CNNs en escala. Swin Transformer añade ventanas jerárquicas.</div>
+      <div class="sub-chart-placeholder" id="sub-chart-att-vit"></div>
+      <div class="math-block">$$z_0=[x_{cls};x_p^1E;\ldots;x_p^NE]+E_{pos}$$</div>
+    </div>
+  </div>
+
+  <!-- ④ APLICACIONES -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">④ Aplicaciones Representativas</div><div class="sec-div-line"></div></div>
+  <div class="g2">
+    <div class="sub-arch">
+      <div class="sub-arch-name">💬 Modelos de Lenguaje de Gran Escala (LLMs)</div>
+      <div class="sub-arch-desc">Modelado de lenguaje autoregresivo o bidireccional a nivel de token para comprender, resumir y generar texto de propósito general.</div>
+      <div style="font-size:0.76rem;color:var(--att-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Asistentes conversacionales inteligentes y sistemas de generación de código como GPT-4, Gemini o LLaMA.
+      </div>
+    </div>
+    <div class="sub-arch">
+      <div class="sub-arch-name">👁️ Visión por Computadora (Vision Transformers)</div>
+      <div class="sub-arch-desc">Procesamiento alternativo de imágenes dividiéndolas en parches secuenciales para capturar dependencias globales de larga distancia.</div>
+      <div style="font-size:0.76rem;color:var(--att-l);font-weight:600;margin-top:8px">
+        <strong>Ejemplo:</strong> Clasificación y etiquetado masivo de imágenes satelitales en teledetección forestal usando modelos ViT.
+      </div>
+    </div>
+  </div>
+
+</section><!-- /sec-att -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+  ███████  SECCIÓN 5 — COMPARACIÓN
+══════════════════════════════════════════════════════════════ -->
+<section class="sec" id="sec-comp"
+  style="--dom-color:var(--comp);--dom-bg:var(--comp-bg);--dom-glow:var(--comp-glow)">
+
+  <div class="domain-header">
+    <div class="dom-icon">📊</div>
+    <div class="dom-body">
+      <div class="dom-tag">Análisis Comparativo &nbsp;·&nbsp; Semejanzas y Diferencias</div>
+      <h2 class="dom-title">Comparación de las 4 Arquitecturas</h2>
+      <p class="dom-desc">
+        Las cuatro arquitecturas comparten el paradigma del aprendizaje basado en gradientes pero difieren
+        fundamentalmente en cómo estructuran la información, su <em>inductive bias</em>, tipo de datos nativo
+        y complejidad computacional. A continuación, análisis exhaustivo por ejes conceptuales.
+      </p>
+    </div>
+    <div class="dom-badge">
+      <span>⚖️</span>4 Arch<br/>Compared
+    </div>
+  </div>
+
+  <!-- Semejanzas vs Diferencias -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Semejanzas Fundamentales vs Diferencias Estructurales</div><div class="sec-div-line"></div></div>
+
+  <div class="simdiff-grid">
+    <div class="simdiff-card">
+      <div class="simdiff-title" style="color:var(--rnn-l)">
+        <div class="simdiff-icon si-grn">✅</div>Semejanzas Fundamentales
+      </div>
+      <ul class="item-list">
+        <li><span class="ico">🔢</span><div><strong>Álgebra, No Linealidad y Gradiente:</strong>
+        Todas basan su computación en transformaciones lineales ($Wx+b$, convolución o producto punto) combinadas con funciones de activación no lineales ($\text{ReLU}, \text{GeLU}, \tanh$), optimizadas mediante retropropagación (Backpropagation) y variantes de SGD/Adam.</div></li>
+        <li><span class="ico">📐</span><div><strong>Representación Jerárquica:</strong>
+        Todas construyen mapas de características jerárquicas: las capas iniciales extraen rasgos elementales (bordes, texturas o tokens locales) y las capas finales sintetizan conceptos abstractos de alta semántica.</div></li>
+        <li><span class="ico">🏗</span><div><strong>Mecanismos de Ajuste y Regularización:</strong>
+        Comparten los mismos principios de normalización (Batch/Layer Normalization), prevención de sobreajuste (Dropout, Weight Decay) y optimización de hiperparámetros.</div></li>
+        <li><span class="ico">🔀</span><div><strong>Hibridación Arquitectónica:</strong>
+        No son excluyentes; los sistemas de vanguardia las combinan libremente (ej: extractores CNN que alimentan cabezas densas, o parches de imágenes procesados directamente por la auto-atención en Vision Transformers).</div></li>
+      </ul>
+    </div>
+    <div class="simdiff-card">
+      <div class="simdiff-title" style="color:#FF6080">
+        <div class="simdiff-icon si-red">⚡</div>Diferencias Estructurales Clave
+      </div>
+      <ul class="item-list">
+        <li><span class="ico">🎯</span><div><strong>Sesgo Inductivo (Inductive Bias):</strong>
+        MLP no asume nada del dato. CNN asume localidad y simetría espacial. RNN asume causalidad secuencial. Transformer no asume orden espacial ni temporal nativo, requiriendo codificaciones externas (PE).</div></li>
+        <li><span class="ico">⏳</span><div><strong>Procesamiento y Paralelización:</strong>
+        MLP, CNN y Transformer se entrenan de forma paralela en GPU. RNN es intrínsecamente secuencial y no puede paralelizarse a lo largo del tiempo, lo que restringe críticamente su capacidad de escalabilidad.</div></li>
+        <li><span class="ico">🔁</span><div><strong>Complejidad y Conexión:</strong>
+        MLP conecta todas las neuronas entre capas consecutivas. CNN comparte pesos localmente para ahorrar parámetros. RNN reutiliza el mismo bloque en cada paso. Transformer calcula atenciones cruzadas dinámicas globales $O(n^2)$.</div></li>
+        <li><span class="ico">💾</span><div><strong>Flujo de Contexto y Señal:</strong>
+        CNN está limitada a su campo receptivo local fijo. RNN acumula el contexto en un estado oculto propenso al desvanecimiento del gradiente. Transformer permite comunicación directa entre cualquier par de tokens en distancia $O(1)$.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Tabla comparativa principal -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Tabla Comparativa Técnica Sintetizada</div><div class="sec-div-line"></div></div>
+
+  <div class="card" style="margin-bottom:20px;--card-top:var(--comp)">
+    <div class="comp-wrap">
+      <table class="ctable">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th class="th-d">🔗 Densa / MLP</th>
+            <th class="th-c">🔳 CNN</th>
+            <th class="th-r">🔄 RNN / LSTM</th>
+            <th class="th-a">✨ Transformer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Operación central</strong></td>
+            <td>$a=\phi(Wx+b)$</td>
+            <td>$S=I*K$ (convolución)</td>
+            <td>$h_t=f(W_{hh}h_{t-1}+W_{xh}x_t)$</td>
+            <td>$\text{softmax}(\frac{QK^\top}{\sqrt{d_k}})V$</td>
+          </tr>
+          <tr>
+            <td><strong>Inductive bias</strong></td>
+            <td><span class="badge b-red">Ninguno</span></td>
+            <td><span class="badge b-grn">Localidad + traslación</span></td>
+            <td><span class="badge b-org">Orden temporal</span></td>
+            <td><span class="badge b-cyn">Solo posicional (PE)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Paralelismo entrena.</strong></td>
+            <td><span class="badge b-grn">Total</span></td>
+            <td><span class="badge b-grn">Total</span></td>
+            <td><span class="badge b-red">Secuencial (no paralelizable)</span></td>
+            <td><span class="badge b-grn">Total</span></td>
+          </tr>
+          <tr>
+            <td><strong>Distancia máx. señal</strong></td>
+            <td>$O(L)$ capas</td>
+            <td>$O(n/\text{RF})$ campo receptivo</td>
+            <td><span class="badge b-red">$O(n)$ pasos recurrentes</span></td>
+            <td><span class="badge b-grn">$O(1)$ directo (global)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Memoria y Contexto</strong></td>
+            <td>Ninguna (sin memoria)</td>
+            <td>Campo receptivo fijo</td>
+            <td><span class="badge b-org">Corto/Medio (estado oculto)</span></td>
+            <td><span class="badge b-grn">Largo plazo (auto-atención)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tipo de dato ideal</strong></td>
+            <td>Tabular, vectores planos</td>
+            <td>Grillas (imágenes, audio espectro)</td>
+            <td>Series temporales, secuencias</td>
+            <td>Tokens secuenciales (multimodal)</td>
+          </tr>
+          <tr>
+            <td><strong>Complejidad por capa</strong></td>
+            <td>$O(n_{in}\cdot n_{out})$</td>
+            <td>$O(HW \cdot k^2 \cdot C_{in} \cdot C_{out})$</td>
+            <td>$O(d_h^2+d_h d_x)$ por paso</td>
+            <td>$O(n^2 d+nd^2)$ (cuadrática en $n$)</td>
+          </tr>
+          <tr>
+            <td><strong>Modelos representativos</strong></td>
+            <td>MLP cabezas, Autoencoders (VAE)</td>
+            <td>ResNet, U-Net, YOLO, EfficientNet</td>
+            <td>LSTM, GRU, BiLSTM, Seq2Seq</td>
+            <td>BERT, GPT-4, LLaMA, ViT, Sora</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">
+              Notación: $n$ = longitud de secuencia, $d$ = dimensión modelo, $k$ = tamaño kernel,
+              $H,W$ = alto/ancho, $C$ = canales, $L$ = capas, $d_h$ = dim. oculta RNN,
+              $d_k$ = dim. key/query, RF = campo receptivo.
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+
+  <!-- Barras de rendimiento -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Perfil de Rendimiento por Arquitectura</div><div class="sec-div-line"></div></div>
+
+  <div class="g4" style="--dom-color:var(--comp)">
+    <div class="card" style="border-top:2px solid var(--dense);--dom-color:var(--dense)">
+      <div class="card-h"><span class="card-h-dot"></span>Densa / MLP</div>
+      <div class="bar-row"><div class="bar-lbl"><span>Parámetros</span><span class="val" style="color:var(--dense)">Alto</span></div><div class="bar-track"><div class="bar-fill" data-w="88%" style="background:var(--dense)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Velocidad entrena.</span><span class="val" style="color:var(--dense)">Alta</span></div><div class="bar-track"><div class="bar-fill" data-w="82%" style="background:var(--dense)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Visión artificial</span><span class="val" style="color:var(--dense)">Baja</span></div><div class="bar-track"><div class="bar-fill" data-w="18%" style="background:var(--dense)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>NLP / Texto</span><span class="val" style="color:var(--dense)">Baja</span></div><div class="bar-track"><div class="bar-fill" data-w="22%" style="background:var(--dense)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Datos tabulares</span><span class="val" style="color:var(--dense)">Alta</span></div><div class="bar-track"><div class="bar-fill" data-w="90%" style="background:var(--dense)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Efic. parámetros</span><span class="val" style="color:var(--dense)">Baja</span></div><div class="bar-track"><div class="bar-fill" data-w="14%" style="background:var(--dense)"></div></div></div>
+    </div>
+    <div class="card" style="border-top:2px solid var(--cnn);--dom-color:var(--cnn)">
+      <div class="card-h"><span class="card-h-dot" style="background:var(--cnn)"></span>CNN</div>
+      <div class="bar-row"><div class="bar-lbl"><span>Parámetros</span><span class="val" style="color:var(--cnn)">Medio</span></div><div class="bar-track"><div class="bar-fill" data-w="42%" style="background:var(--cnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Velocidad entrena.</span><span class="val" style="color:var(--cnn)">Muy alta</span></div><div class="bar-track"><div class="bar-fill" data-w="92%" style="background:var(--cnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Visión artificial</span><span class="val" style="color:var(--cnn)">Muy alta</span></div><div class="bar-track"><div class="bar-fill" data-w="95%" style="background:var(--cnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>NLP / Texto</span><span class="val" style="color:var(--cnn)">Media</span></div><div class="bar-track"><div class="bar-fill" data-w="44%" style="background:var(--cnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Datos tabulares</span><span class="val" style="color:var(--cnn)">Baja</span></div><div class="bar-track"><div class="bar-fill" data-w="20%" style="background:var(--cnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Efic. parámetros</span><span class="val" style="color:var(--cnn)">Alta</span></div><div class="bar-track"><div class="bar-fill" data-w="88%" style="background:var(--cnn)"></div></div></div>
+    </div>
+    <div class="card" style="border-top:2px solid var(--rnn);--dom-color:var(--rnn)">
+      <div class="card-h"><span class="card-h-dot" style="background:var(--rnn)"></span>RNN / LSTM</div>
+      <div class="bar-row"><div class="bar-lbl"><span>Parámetros</span><span class="val" style="color:var(--rnn)">Medio</span></div><div class="bar-track"><div class="bar-fill" data-w="55%" style="background:var(--rnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Velocidad entrena.</span><span class="val" style="color:var(--rnn)">Baja</span></div><div class="bar-track"><div class="bar-fill" data-w="28%" style="background:var(--rnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Visión artificial</span><span class="val" style="color:var(--rnn)">Baja</span></div><div class="bar-track"><div class="bar-fill" data-w="25%" style="background:var(--rnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>NLP / Texto</span><span class="val" style="color:var(--rnn)">Alta</span></div><div class="bar-track"><div class="bar-fill" data-w="74%" style="background:var(--rnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Series temporales</span><span class="val" style="color:var(--rnn)">Muy alta</span></div><div class="bar-track"><div class="bar-fill" data-w="92%" style="background:var(--rnn)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Efic. parámetros</span><span class="val" style="color:var(--rnn)">Media</span></div><div class="bar-track"><div class="bar-fill" data-w="58%" style="background:var(--rnn)"></div></div></div>
+    </div>
+    <div class="card" style="border-top:2px solid var(--att);--dom-color:var(--att)">
+      <div class="card-h"><span class="card-h-dot" style="background:var(--att)"></span>Transformer</div>
+      <div class="bar-row"><div class="bar-lbl"><span>Parámetros</span><span class="val" style="color:var(--att)">Enorme</span></div><div class="bar-track"><div class="bar-fill" data-w="99%" style="background:var(--att)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Velocidad entrena.</span><span class="val" style="color:var(--att)">Alta</span></div><div class="bar-track"><div class="bar-fill" data-w="88%" style="background:var(--att)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Visión (ViT)</span><span class="val" style="color:var(--att)">Muy alta</span></div><div class="bar-track"><div class="bar-fill" data-w="92%" style="background:var(--att)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>NLP / Texto</span><span class="val" style="color:var(--att)">Dominante</span></div><div class="bar-track"><div class="bar-fill" data-w="99%" style="background:var(--att)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Multimodal</span><span class="val" style="color:var(--att)">Único</span></div><div class="bar-track"><div class="bar-fill" data-w="99%" style="background:var(--att)"></div></div></div>
+      <div class="bar-row"><div class="bar-lbl"><span>Efic. parámetros</span><span class="val" style="color:var(--att)">Media</span></div><div class="bar-track"><div class="bar-fill" data-w="52%" style="background:var(--att)"></div></div></div>
+    </div>
+  </div>
+
+  <!-- Glosario -->
+  <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Glosario de Símbolos Matemáticos</div><div class="sec-div-line"></div></div>
+  <div class="card" style="--dom-color:var(--comp)">
+    <div class="glossary">
+      <div class="glos-item"><div class="glos-sym">$x, \hat{y}, y$</div><div class="glos-def">Entrada, predicción y etiqueta verdadera</div></div>
+      <div class="glos-item"><div class="glos-sym">$W, b$</div><div class="glos-def">Pesos y sesgos de una capa neuronal</div></div>
+      <div class="glos-item"><div class="glos-sym">$\phi, \sigma, \tanh$</div><div class="glos-def">Funciones de activación no lineales</div></div>
+      <div class="glos-item"><div class="glos-sym">$\mathcal{L}(\theta)$</div><div class="glos-def">Función de pérdida con parámetros $\theta$</div></div>
+      <div class="glos-item"><div class="glos-sym">$I, K, S$</div><div class="glos-def">Imagen, kernel y feature map (CNN)</div></div>
+      <div class="glos-item"><div class="glos-sym">$h_t, C_t$</div><div class="glos-def">Estado oculto y de celda en RNN/LSTM</div></div>
+      <div class="glos-item"><div class="glos-sym">$f_t, i_t, o_t$</div><div class="glos-def">Puertas forget, input y output (LSTM)</div></div>
+      <div class="glos-item"><div class="glos-sym">$Q, K, V$</div><div class="glos-def">Query, Key, Value (atención)</div></div>
+      <div class="glos-item"><div class="glos-sym">$d_k, d_v, d_{model}$</div><div class="glos-def">Dimensiones clave, valor y modelo</div></div>
+      <div class="glos-item"><div class="glos-sym">$\odot$</div><div class="glos-def">Producto de Hadamard (element-wise)</div></div>
+      <div class="glos-item"><div class="glos-sym">$n, T$</div><div class="glos-def">Longitud de secuencia</div></div>
+      <div class="glos-item"><div class="glos-sym">$\eta$</div><div class="glos-def">Tasa de aprendizaje (learning rate)</div></div>
+    </div>
+  </div>
+
+</section><!-- /sec-comp -->
+
+</div><!-- .wrapper -->
+
+<!-- Footer -->
+<footer>
+  <p>
+    Autor: <strong>Santiago Alexander Zambrano</strong> &nbsp;·&nbsp; Infografía académica — Universidad Nacional de Colombia · Aprendizaje Profundo · 2026<br/>
+    Referencias: Vaswani et al. (2017) · Hochreiter &amp; Schmidhuber (1997) · LeCun et al. (1998) · He et al. (2015) ·
+    <a href="https://arxiv.org/abs/1706.03762" target="_blank">arXiv:1706.03762</a>
+  </p>
+</footer>
+
+<!-- Theme Toggle button -->
+<button class="fab" id="theme-toggle" aria-label="Alternar tema claro/oscuro">
+  <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+    <circle cx="12" cy="12" r="5"/>
+    <line x1="12" y1="1" x2="12" y2="3"/>
+    <line x1="12" y1="21" x2="12" y2="23"/>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+    <line x1="1" y1="12" x2="3" y2="12"/>
+    <line x1="21" y1="12" x2="23" y2="12"/>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+  </svg>
+  <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+  <span id="theme-toggle-text">Modo Claro</span>
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>

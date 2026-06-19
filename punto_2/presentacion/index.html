@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Comparativa V1 vs V2 · AMIA Challenge 2026</title>
+<meta name="description" content="Comparación de código breve y rigurosa entre RT-DETR V1 y V2 con propuestas de mejoras."/>
+
+<!-- KaTeX para renderizado de fórmulas matemáticas -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  })"></script>
+
+<link rel="stylesheet" href="style.css"/>
+<script defer src="script.js"></script>
+</head>
+<body class="light-theme">
+<img src="../../logo-Universidad-Nacional.png" alt="Marca de Agua UNAL" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.05; z-index: -100; max-width: 650px; width: 80%; pointer-events: none;">
+<!-- Global Nav -->
+<nav style="background-color: #4b8b3b; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; font-size: 0.95rem; position: sticky; top: 0; z-index: 9999; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+  <a href="../../index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">← Volver al Menú Principal</a>
+  <span style="font-weight: 600; letter-spacing: 0.5px;">Punto 2</span>
+  <div style="display: flex; gap: 10px;">
+    <a href="../../punto_1/index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">← Punto Anterior (1)</a>
+    <a href="../../punto_3/index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">Siguiente Punto (3) →</a>
+  </div>
+</nav>
+
+<div class="presentation-container">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HERO HEADER (Estilo Infografía)
+       ══════════════════════════════════════════════════════════════ -->
+  <header style="text-align: center; padding: 15px 20px 5px;">
+    <div style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-md); border-radius: 99px; padding: 4px 14px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tx-3); background: rgba(0,0,0,0.03); margin-bottom: 8px;">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--cnn); box-shadow: 0 0 10px var(--cnn-glow); display: inline-block;"></span>
+      Comparación de Código &nbsp;·&nbsp; RT-DETR V1 vs V2 &nbsp;·&nbsp; Mejoras
+    </div>
+    <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--tx-1); margin-bottom: 5px;">
+      <span style="background: var(--hero-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Código RT-DETR: Original vs Competencia</span>
+    </h1>
+  </header>
+
+  <!-- Barra de Controles en la Parte Superior -->
+  <nav class="controls-bar">
+    <div class="slide-number" id="slide-num-indicator">Diapositiva 1 de 6</div>
+    
+    <div class="bullets-indicator" id="bullets-container">
+      <!-- Generado dinámicamente en JS -->
+    </div>
+    
+    <div class="nav-buttons">
+      <button class="btn" id="btn-prev" disabled>← Anterior</button>
+      <button class="btn btn-primary" id="btn-next">Siguiente →</button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SLIDE DECK (7 Diapositivas)
+       ══════════════════════════════════════════════════════════════ -->
+  <main class="slide-deck">
+
+    <!-- ──────────────────────────────────────────────────────────
+         SLIDE 1: PORTADA RESUMIDA
+         ────────────────────────────────────────────────────────── -->
+    <section class="slide active" id="slide-1" style="--slide-accent: var(--dense); --slide-accent-bg: var(--dense-bg); --slide-accent-glow: var(--dense-glow); justify-content: center; align-items: center; text-align: center;">
+      <div style="max-width: 800px;">
+        <span class="slide-badge" style="margin-bottom: 15px;">Acondicionamiento de Red</span>
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 2.6rem; font-weight: 800; color: var(--tx-1); margin-bottom: 18px; line-height: 1.15;">
+          Comparativa de Código <br><span style="color: var(--cnn);">Original (V1) vs Competencia (V2)</span>
+        </h2>
+        <p style="font-size: 1.05rem; color: var(--tx-2); margin-bottom: 25px; line-height: 1.75;">
+          Una comparación directa y breve orientada a las líneas de código modificadas entre el baseline, la versión de competencia y las mejoras de resolución propuestas.
+        </p>
+        
+        <div class="g3" style="text-align: left;">
+          <div class="card accent-top" style="--card-accent: var(--dense); padding: 18px;">
+            <div class="card-title" style="font-size: 1rem;"><span class="card-bullet"></span>1. CÓDIGO ORIGINAL</div>
+            <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">Baseline referencial V1: copias pesadas en disco, resolución 640px, sin consolidación ni control de memoria.</p>
+          </div>
+          <div class="card accent-top" style="--card-accent: var(--cnn); padding: 18px;">
+            <div class="card-title" style="font-size: 1rem;"><span class="card-bullet"></span>2. CÓDIGO V2 (COMPETENCIA)</div>
+            <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">WBF integrado, symlinks rápidos, resoluciones desacopladas (512px/640px) y vaciado activo de VRAM.</p>
+          </div>
+          <div class="card accent-top" style="--card-accent: var(--att); padding: 18px;">
+            <div class="card-title" style="font-size: 1rem;"><span class="card-bullet"></span>3. MEJORAS PROPUESTAS</div>
+            <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">Física de resolución 800px para objetos minúsculos usando Gradient Accumulation, AMP y Downscaling.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SLIDE 2: EL PROBLEMA DE LOS DATOS (REDUNDANCIA Y SESGO)
+         ────────────────────────────────────────────────────────── -->
+    <section class="slide" id="slide-2" style="--slide-accent: var(--dense); --slide-accent-bg: var(--dense-bg); --slide-accent-glow: var(--dense-glow);">
+      <div class="domain-header" style="--dom-color: var(--dense); --dom-bg: var(--dense-bg); --dom-glow: var(--dense-glow);">
+        <div class="dom-icon">🎯</div>
+        <div class="dom-body">
+          <div class="dom-tag">Contexto de Datos</div>
+          <h2 class="dom-title">El Problema de los Datos: Redundancia y Sesgo</h2>
+          <p class="dom-desc">
+            Análisis de las dos fallas fundamentales del dataset que obligaron a reestructurar el código.
+          </p>
+        </div>
+        <div class="dom-badge"><span>🩻</span>Datos</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; flex-grow: 1; align-items: stretch;">
+        <div style="display: flex; flex-direction: column; gap: 15px; justify-content: space-between;">
+          <div class="card accent-top" style="--card-accent: var(--comp); padding: 18px; flex-grow: 1;">
+            <div class="card-title"><span class="card-bullet" style="background: var(--comp);"></span>Redundancia por Multiexpertos</div>
+            <p style="font-size: 0.84rem; margin-bottom: 8px; line-height: 1.55;">
+              Las placas fueron anotadas por tres radiólogos independientes de forma paralela.
+            </p>
+            <p style="font-size: 0.84rem; margin-bottom: 0; line-height: 1.55;">
+              * &nbsp; <strong>Original (V1):</strong> Ingresó las 3 cajas superpuestas por hallazgo. Esto generó targets contradictorios de regresión, aumentando la pérdida de caja delimitadora.<br>
+              * &nbsp; <strong>Competencia (V2):</strong> Implementó <strong>WBF</strong> para fusionar coordenadas superpuestas, calculando una única caja representativa promedio ponderada.
+            </p>
+          </div>
+
+          <div class="card accent-top" style="--card-accent: var(--att); padding: 18px; flex-grow: 1;">
+            <div class="card-title"><span class="card-bullet" style="background: var(--att);"></span>Sesgo por Pacientes Sanos (60.2%)</div>
+            <p style="font-size: 0.84rem; margin-bottom: 8px; line-height: 1.55;">
+              Al descartar la Clase 14 ("No finding"), las imágenes normales se convierten en <strong>fondos vacíos</strong> (<code>backgrounds</code>).
+            </p>
+            <p style="font-size: 0.84rem; margin-bottom: 0; line-height: 1.55;">
+              El dataset de entrenamiento contiene <strong>4,390 imágenes sanas frente a 2,897 patológicas (60.2% fondos)</strong>. Si no se mitiga (ej. mediante <em>submuestreo</em> al 10-15%), el modelo se sesga a predecir "No finding" para bajar la pérdida, disparando los Falsos Negativos.
+            </p>
+          </div>
+        </div>
+
+        <div class="card accent-top" style="--card-accent: var(--cnn); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="card-title"><span class="card-bullet" style="background: var(--cnn);"></span>Análisis Estadístico de Objetos</div>
+            <p style="font-size: 0.84rem; color: var(--tx-3); margin-bottom: 10px;">
+              Visualización de la distribución geométrica del dataset (Nota):
+            </p>
+            <div class="comp-img-wrapper" style="margin-bottom: 10px;">
+              <img src="preanalisis.png" alt="Preanálisis" style="max-height: 160px; width: auto; display: block; margin: 0 auto;"/>
+            </div>
+          </div>
+          <div style="background: rgba(255,255,255,0.02); border: 1px dashed var(--border-md); border-radius: var(--r-sm); padding: 10px; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace; color: var(--tx-2); line-height: 1.5;">
+            <div style="color: var(--cnn-l); font-weight: bold; margin-bottom: 4px;">ESTADÍSTICAS VITALES:</div>
+            • Max BBoxes por imagen: <span style="color: var(--tx-1); font-weight: bold;">57</span><br>
+            • Mediana de área: <span style="color: var(--tx-1); font-weight: bold;">1.4372%</span><br>
+            • Cajas minúsculas (&lt;1%): <span style="color: var(--tx-1); font-weight: bold;">38.62%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SLIDE 3: COMPARATIVA 1 - PREPARACIÓN DE DATOS Y ENLACES
+         ────────────────────────────────────────────────────────── -->
+    <section class="slide" id="slide-3" style="--slide-accent: var(--cnn); --slide-accent-bg: var(--cnn-bg); --slide-accent-glow: var(--cnn-glow);">
+      <div class="domain-header" style="--dom-color: var(--cnn); --dom-bg: var(--cnn-bg); --dom-glow: var(--cnn-glow);">
+        <div class="dom-icon">💻</div>
+        <div class="dom-body">
+          <div class="dom-tag">Fase 1: Preparación de Datos y Límites de Coordenadas</div>
+          <h2 class="dom-title">Comparativa de Código: Preparación de Dataset</h2>
+          <p class="dom-desc">
+            Diferencias en el manejo de archivos físicos y normalización de coordenadas YOLO en el notebook.
+          </p>
+        </div>
+        <div class="dom-badge"><span>🛠️</span>Fase 1</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; flex-grow: 1;">
+        <!-- Lado Izquierdo: V1 / Nota -->
+        <div class="card accent-top" style="--card-accent: var(--dense); padding: 15px;">
+          <div class="card-title" style="font-size: 0.95rem;"><span class="card-bullet" style="background: var(--dense);"></span>Original (V1): Copia Física y Normalización Insegura</div>
+          <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--tx-2); background: var(--bg-root); padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 8px;"><code># Copia física lenta de archivos en disco
+for image_id in ids:
+    src = TRAIN_IMG_DIR / f"{image_id}.png"
+    dst = WORK_DIR / "images" / split / src.name
+    <span style="color: var(--comp-l); font-weight:700;">shutil.copy2(src, dst)</span> # &lt;-- Toma minutos y usa 5GB
+
+# Conversión directa sin clip estricto
+xc = ((x1 + x2) / 2) / orig_w
+yc = ((y1 + y2) / 2) / orig_h</code></pre>
+          <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">
+            **Problema:** Copiar imágenes duplica datos en Kaggle y ralentiza la inicialización. Sin un `clip`, la imprecisión de floats genera valores > 1.0, lo que aborta el entrenamiento de YOLO.
+          </p>
+        </div>
+
+        <!-- Lado Derecho: V2 -->
+        <div class="card accent-top" style="--card-accent: var(--cnn); padding: 15px;">
+          <div class="card-title" style="font-size: 0.95rem;"><span class="card-bullet" style="background: var(--cnn);"></span>V2: Enlaces Simbólicos y Clip de Seguridad</div>
+          <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--tx-2); background: var(--bg-root); padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 8px;"><code># Enlaces instantáneos a imágenes
+def link_image(image_id, split):
+    src = TRAIN_IMG_DIR / f"{image_id}.png"
+    # ...
+    if not dst.exists():
+        <span style="color: var(--cnn-l); font-weight:700;">os.symlink(src, dst)</span> # &lt;-- Toma 0ms y 0 bytes
+
+# Fuerza a las coordenadas a mantenerse dentro de [0, 1]
+for col in ["x_center", "y_center", "width", "height"]:
+    boxes_df[col] = <span style="color: var(--cnn-l); font-weight:700;">boxes_df[col].clip(0.001, 0.999)</span></code></pre>
+          <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">
+            **Por qué:** Los *symlinks* evitan lecturas/escrituras inútiles en disco. El `.clip()` previene que anomalías numéricas causen una caída fatal en la validación de Ultralytics.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SLIDE 4: COMPARATIVE 2 - ENTRENAMIENTO E HIPERPARÁMETROS
+         ────────────────────────────────────────────────────────── -->
+    <section class="slide" id="slide-4" style="--slide-accent: var(--cnn); --slide-accent-bg: var(--cnn-bg); --slide-accent-glow: var(--cnn-glow);">
+      <div class="domain-header" style="--dom-color: var(--cnn); --dom-bg: var(--cnn-bg); --dom-glow: var(--cnn-glow);">
+        <div class="dom-icon">💻</div>
+        <div class="dom-body">
+          <div class="dom-tag">Fase 2: Hiperparámetros de Entrenamiento y Cacheo</div>
+          <h2 class="dom-title">Comparativa de Código: Hiperparámetros de Red</h2>
+          <p class="dom-desc">
+            Cambios en la resolución de entrenamiento, el número de iteraciones y almacenamiento en memoria.
+          </p>
+        </div>
+        <div class="dom-badge"><span>⚙️</span>Fase 2</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.1fr 1.1fr 0.8fr; gap: 15px; flex-grow: 1;">
+        <!-- Lado Izquierdo: V1 / Nota -->
+        <div class="card accent-top" style="--card-accent: var(--att-l); padding: 15px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="card-title" style="font-size: 0.95rem;"><span class="card-bullet" style="background: var(--att-l);"></span>Original (V1): Lectura Directa</div>
+            <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--tx-2); background: var(--bg-root); padding: 8px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 8px;"><code># Configuración V1
+results = model.train(
+    data=str(yaml_path),
+    epochs=300,        # Épocas largas
+    <span style="color: var(--att-l); font-weight:700;">imgsz=640,</span>        # Resolución estándar
+    batch=BATCH*2,     # Batch de 16
+    # ...
+    <span style="color: var(--comp-l); font-weight:700;"># Sin caché de imágenes</span> (lectura física)
+)</code></pre>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--tx-3); margin-bottom: 0; line-height: 1.5;">
+            **Consecuencia:** La lectura física en cada época ralentiza el procesamiento. Entrenar a 640px con 300 épocas dura **4.05 horas** (parando en la época 39 por early stopping).
+          </p>
+        </div>
+
+        <!-- Lado Derecho: V2 -->
+        <div class="card accent-top" style="--card-accent: var(--cnn); padding: 15px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="card-title" style="font-size: 0.95rem;"><span class="card-bullet" style="background: var(--cnn);"></span>V2: RAM Cache & Aceleración</div>
+            <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--tx-2); background: var(--bg-root); padding: 8px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 8px;"><code># Configuración V2 (Competencia)
+results = model.train(
+    data=str(WORK_DIR / "data.yaml"),
+    epochs=30,         # Acotado por Kaggle
+    <span style="color: var(--cnn-l); font-weight:700;">imgsz=512,</span>        # &lt;-- Más veloz
+    batch=16,          # Dual GPU
+    <span style="color: var(--cnn-l); font-weight:700;">cache=True,</span>        # &lt;-- Cachea en RAM
+    device=[0, 1]      # Tesla T4 Dual
+)</code></pre>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--tx-3); margin-bottom: 0; line-height: 1.5;">
+            **Por qué:** Entrenar a 512px es **1.6x más rápido** que a 640px. El parámetro <code>cache=True</code> elimina el cuello de botella I/O de disco al cargar y conservar el dataset en memoria RAM.
+          </p>
+        </div>
+
+        <!-- Lado Derecho-Extremo: Imagen de desempeño -->
+        <div class="card accent-top" style="--card-accent: var(--cnn); padding: 15px; display: flex; flex-direction: column; justify-content: space-between; text-align: center;">
+          <div>
+            <div class="card-title" style="align-self: flex-start; font-size: 0.95rem;"><span class="card-bullet" style="background: var(--cnn);"></span>Validación Competencia</div>
+            <p style="font-size: 0.76rem; color: var(--tx-3); margin-bottom: 8px; text-align: left;">
+              Resultados del entrenamiento V2:
+            </p>
+            <div class="comp-img-wrapper">
+              <img src="competenciav2.jpeg" alt="Desempeño V2" style="max-height: 150px; width: auto; display: block; margin: 0 auto;"/>
+            </div>
+          </div>
+          <p style="font-size: 0.74rem; color: var(--tx-3); line-height: 1.4; margin-bottom: 0; text-align: left;">
+            Curvas de pérdida estables y convergencia del modelo optimizado a 512px.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SLIDE 5: COMPARATIVE 3 - INFERENCIA Y ESTABILIDAD GPU
+         ────────────────────────────────────────────────────────── -->
+    <section class="slide" id="slide-5" style="--slide-accent: var(--cnn); --slide-accent-bg: var(--cnn-bg); --slide-accent-glow: var(--cnn-glow);">
+      <div class="domain-header" style="--dom-color: var(--cnn); --dom-bg: var(--cnn-bg); --dom-glow: var(--cnn-glow);">
+        <div class="dom-icon">💻</div>
+        <div class="dom-body">
+          <div class="dom-tag">Fase 3: Inferencia por Lotes y Gestión de Memoria GPU</div>
+          <h2 class="dom-title">Comparativa de Código: Inferencia & Gestión VRAM</h2>
+          <p class="dom-desc">
+            Diferencias en el pipeline de predicción de prueba y el control de acumulación de memoria.
+          </p>
+        </div>
+        <div class="dom-badge"><span>💾</span>Fase 3</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; flex-grow: 1;">
+        <!-- Lado Izquierdo: V1 / Nota -->
+        <div class="card accent-top" style="--card-accent: var(--dense); padding: 15px;">
+          <div class="card-title" style="font-size: 0.95rem;"><span class="card-bullet" style="background: var(--dense);"></span>Original (V1): Inferencia Individual no Optimizada</div>
+          <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--tx-2); background: var(--bg-root); padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 8px;"><code># Bucle secuencial imagen por imagen
+for raw_id in sample[id_col].astype(str):
+    image_id = key(raw_id)
+    img_path = TEST_IMG_DIR / f"{image_id}.png"
+    # Predicción individual (Batch size = 1)
+    pred = model.predict(
+        str(img_path), imgsz=IMG_SIZE,
+        conf=CONF, iou=IOU, verbose=False
+    )[0]
+    # <span style="color: var(--comp-l); font-weight:700;"># Sin vaciado de VRAM GPU</span></code></pre>
+          <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">
+            **Problema:** La inferencia secuencial no paraleliza el cómputo. Las activaciones e intermedios de predicciones pasadas quedan flotando en la memoria intermedia de PyTorch, arriesgando un crash al final.
+          </p>
+        </div>
+
+        <!-- Lado Derecho: V2 -->
+        <div class="card accent-top" style="--card-accent: var(--cnn); padding: 15px;">
+          <div class="card-title" style="font-size: 0.95rem;"><span class="card-bullet" style="background: var(--cnn);"></span>V2: Inferencia en Lote y Recolección de Basura VRAM</div>
+          <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--tx-2); background: var(--bg-root); padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 8px;"><code># Inferencia agrupada por lote
+for start in range(0, len(test_image_ids), <span style="color: var(--cnn-l); font-weight:700;">batch_size</span>):
+    # Carga batch_paths de 4 en 4...
+    batch_results = model.predict(
+        source=batch_paths, imgsz=640, # &lt;-- Sube resolución
+        conf=conf_thres, iou=iou_thres, device=0
+    )
+    # ...
+    # <span style="color: var(--cnn-l); font-weight:700;">Liberación activa de VRAM por iteración</span>
+    del batch_results
+    gc.collect()
+    torch.cuda.empty_cache()</code></pre>
+          <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 0;">
+            **Por qué:** Agrupar en lotes de 4 acelera la inferencia por 4x. Eliminar las referencias (`del`) y forzar `empty_cache()` libera la memoria temporal CUDA, impidiendo el desbordamiento de memoria física.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- ──────────────────────────────────────────────────────────
+         SLIDE 7: MEJORAS PROPUESTAS Y RECOMENDACIONES
+         ────────────────────────────────────────────────────────── -->
+    <section class="slide" id="slide-10" style="--slide-accent: var(--att); --slide-accent-bg: var(--att-bg); --slide-accent-glow: var(--att-glow);">
+      <div class="slide-header">
+        <div class="slide-title-area">
+          <span class="slide-tag" style="color: var(--att-l);">Estrategias de Código</span>
+          <h2 class="slide-title">Mejoras de Código Propuestas para Resolución 800px</h2>
+        </div>
+        <span class="slide-badge" style="background: var(--att-bg); border-color: var(--att-l); color: var(--att-l);">Propuestas</span>
+      </div>
+
+      <p style="margin-bottom: 12px; font-size: 0.92rem;">
+        El pre-análisis geométrico calculó que el **38.62%** de las patologías ocupan menos del 1% del área. Para correr el notebook exitosamente a resolución de **800x800px** sin OOM, se deben modificar estas líneas en el código de entrenamiento:
+      </p>
+
+      <div class="g2" style="flex-grow: 1; gap: 15px;">
+        <div class="card accent-top" style="--card-accent: var(--cnn); padding: 15px;">
+          <div class="card-title" style="font-size: 0.95rem; margin-bottom: 6px;"><span class="card-bullet" style="background: var(--cnn);"></span>1. Acumulación lógica de gradientes</div>
+          <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 6px;">
+            Permite reducir el batch físico a 2 (salvando VRAM) pero acumulando gradientes para simular un lote grande de 16:
+          </p>
+          <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--tx-2); background: var(--bg-root); padding: 8px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 0;"><code># En model.train() de Ultralytics:
+model.train(
+    ...,
+    imgsz=800,
+    batch=2,         # Batch físico bajo
+    <span style="color: var(--cnn-l); font-weight:700;">accumulate=8</span>     # Lote efectivo = 2 * 8 = 16
+)</code></pre>
+        </div>
+
+        <div class="card accent-top" style="--card-accent: var(--att-l); padding: 15px;">
+          <div class="card-title" style="font-size: 0.95rem; margin-bottom: 6px;"><span class="card-bullet" style="background: var(--att-l);"></span>2. Downscaling del Modelo y AMP</div>
+          <p style="font-size: 0.78rem; color: var(--tx-3); margin-bottom: 6px;">
+            Reducir la escala de red a RT-DETR Mediano (`rtdetr-m.pt`) y forzar precisión mixta Float16 (AMP) para ahorrar 50% de memoria:
+          </p>
+          <pre style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--tx-2); background: var(--bg-root); padding: 8px; border-radius: var(--r-sm); border: 1px solid var(--border); overflow-x: auto; margin-bottom: 0;"><code># Inicializar modelo mediano
+model = RTDETR(<span style="color: var(--att-l); font-weight:700;">"rtdetr-m.pt"</span>) # Ahorra 40% VRAM
+
+results = model.train(
+    ...,
+    imgsz=800,
+    <span style="color: var(--att-l); font-weight:700;">amp=True</span>         # Activa tensores Float16
+)</code></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</div>
+
+<!-- Footer Académico Coherente con Infografía -->
+<div class="hero-footer">
+  Universidad Nacional de Colombia &nbsp;·&nbsp; Aprendizaje Profundo &nbsp;·&nbsp; Santiago Alexander Zambrano &nbsp;·&nbsp; 2026
+</div>
+
+</body>
+</html>

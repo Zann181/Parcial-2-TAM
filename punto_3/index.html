@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Punto 3 - Red Neuronal de Regresión - UNAL</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<link rel="stylesheet" href="style.css"/>
+<script defer src="script.js"></script>
+</head>
+<body class="light-theme">
+<img src="../logo-Universidad-Nacional.png" alt="Marca de Agua UNAL" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.05; z-index: -100; max-width: 650px; width: 80%; pointer-events: none;">
+<!-- Global Nav -->
+<nav style="background-color: #4b8b3b; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; font-size: 0.95rem; position: sticky; top: 0; z-index: 9999; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+  <a href="../index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">← Volver al Menú Principal</a>
+  <span style="font-weight: 600; letter-spacing: 0.5px;">Punto 3</span>
+  <a href="../punto_2/presentacion/index.html" style="color: white; text-decoration: none; font-weight: 600; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.1);">← Punto Anterior (2)</a>
+</nav>
+
+<div class="wrapper">
+
+  <!-- =======================================================
+       HEADER / TITULO ESTILO IEEE
+       ======================================================= -->
+  <header class="hero">
+    <div class="hero-eyebrow">
+      <span class="pulse"></span>
+      UNAL &nbsp;·&nbsp; Aprendizaje Profundo &nbsp;·&nbsp; Reporte Técnico &nbsp;·&nbsp; Punto 3
+    </div>
+    <h1 class="hero-title">
+      <span class="grad">Análisis Comparativo de una Red Neuronal de Regresión Manual ("A Pedal") vs. Modelos en PyTorch</span>
+    </h1>
+    <div style="font-size: 0.95rem; color: var(--tx-2); font-family: 'Space Grotesk', sans-serif; font-weight: 500; margin-top: 10px;">
+      Autor: <span style="color: var(--sec2); font-weight: 700; border-bottom: 2px solid var(--sec2); padding-bottom: 2px;">Santiago Alexander Zambrano</span>
+    </div>
+    <div style="font-size: 0.85rem; color: var(--tx-3); margin-top: 6px; font-style: italic;">
+      Departamento de Ingeniería de Sistemas e Industrial, Universidad Nacional de Colombia
+    </div>
+    <div class="hero-rule"></div>
+  </header>
+
+  <!-- =======================================================
+       NAV STRIP CON LAS 8 SECCIONES
+       ======================================================= -->
+  <nav class="arch-strip">
+    <button class="arch-pill" data-sec="datos" style="--pill-color:var(--sec1);--pill-bg:var(--sec1-bg);--pill-glow:var(--sec1-glow)"><span class="pill-dot"></span>I. Datos</button>
+    <button class="arch-pill" data-sec="scratch" style="--pill-color:var(--sec2);--pill-bg:var(--sec2-bg);--pill-glow:var(--sec2-glow)"><span class="pill-dot"></span>II. Red NumPy</button>
+    <button class="arch-pill" data-sec="pytorch" style="--pill-color:var(--sec3);--pill-bg:var(--sec3-bg);--pill-glow:var(--sec3-glow)"><span class="pill-dot"></span>III. PyTorch</button>
+    <button class="arch-pill" data-sec="perdidas" style="--pill-color:var(--sec4);--pill-bg:var(--sec4-bg);--pill-glow:var(--sec4-glow)"><span class="pill-dot"></span>IV. Pérdidas</button>
+    <button class="arch-pill" data-sec="metricas" style="--pill-color:var(--sec5);--pill-bg:var(--sec5-bg);--pill-glow:var(--sec5-glow)"><span class="pill-dot"></span>V. Métricas</button>
+    <button class="arch-pill" data-sec="diagnostico" style="--pill-color:var(--sec6);--pill-bg:var(--sec6-bg);--pill-glow:var(--sec6-glow)"><span class="pill-dot"></span>VI. Diagnóstico</button>
+    <button class="arch-pill" data-sec="conclusiones" style="--pill-color:var(--sec7);--pill-bg:var(--sec7-bg);--pill-glow:var(--sec7-glow)"><span class="pill-dot"></span>VII. Conclusiones</button>
+    <button class="arch-pill" data-sec="parametros" style="--pill-color:var(--sec8);--pill-bg:var(--sec8-bg);--pill-glow:var(--sec8-glow)"><span class="pill-dot"></span>VIII. Parámetros</button>
+  </nav>
+
+  <!-- =======================================================
+       SECCIÓN I: SIMULACIÓN DE DATOS
+       ======================================================= -->
+  <section class="sec" id="sec-datos" style="--dom-color:var(--sec1);--dom-bg:var(--sec1-bg);--dom-glow:var(--sec1-glow);--dom-line:var(--sec1-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128202;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección I &middot; Simulación de Datos</div>
+        <h2 class="dom-title">Generación de Datos No Lineales</h2>
+        <p class="dom-desc">Simulación de $n=3000$ observaciones a partir de una señal no lineal $f(x_1, x_2)$ con perturbación gaussiana $\varepsilon$ y truncamiento ReLU.</p>
+      </div>
+      <div class="dom-badge"><span>&#127922;</span>n=3000<br/>80/20 split</div>
+    </div>
+
+    <div class="g2 fade-in">
+      <div>
+        <div class="math-label">Definición de las Variables y Señal Objetivo</div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$x_1, x_2 \sim \mathcal{U}(-2, 2) \qquad \varepsilon \sim \mathcal{N}(0, 0.15^2) \tag{1}$$</div>
+        </div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$f(x_1, x_2) = \max\!\left(0, \; 1.5 + 2\sin(\pi x_1) + 0.75x_2^2 - 1.2x_1 x_2\right) \tag{2}$$</div>
+        </div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$y = \max(0, \; f(x_1, x_2) + \varepsilon) \tag{3}$$</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="--card-accent:var(--sec1);height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px;">
+          <div>
+            <div class="card-title" style="--card-accent:var(--sec1)"><span class="card-bullet" style="background:var(--sec1)"></span>Complejidades Geométricas</div>
+            <p style="font-size:0.82rem;line-height:1.6;margin-bottom:8px;">
+              La señal $f(x_1, x_2)$ acopla cuatro tipos de no linealidad estructural:
+            </p>
+            <ul style="padding-left:14px;font-size:0.8rem;color:var(--tx-2);line-height:1.7;">
+              <li><strong>Oscilación:</strong> El término $\sin(\pi x_1)$ introduce periodicidad.</li>
+              <li><strong>Curvatura:</strong> El factor cuadrático $x_2^2$ induce asimetría parabólica.</li>
+              <li><strong>Interacción:</strong> El término $x_1 x_2$ acopla rotacionalmente los ejes.</li>
+              <li><strong>Truncamiento:</strong> El operador $\max(0, \cdot)$ genera una frontera no suave.</li>
+            </ul>
+          </div>
+          <div class="stat-row" style="margin-top:8px;">
+            <div class="stat-badge" style="padding:6px 12px;"><span class="stat-value" style="--stat-color:var(--sec1);font-size:1.15rem;">2400</span><span class="stat-label" style="font-size:0.6rem;">Train</span></div>
+            <div class="stat-badge" style="padding:6px 12px;"><span class="stat-value" style="--stat-color:var(--sec2);font-size:1.15rem;">600</span><span class="stat-label" style="font-size:0.6rem;">Test</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Código de Simulación (NumPy)</div><div class="sec-div-line"></div></div>
+    <div class="fade-in">
+      <div class="code-wrapper">
+        <pre class="code-block"><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+np.random.seed(<span class="number">42</span>)
+n = <span class="number">3000</span>
+x1 = np.random.uniform(<span class="number">-2</span>, <span class="number">2</span>, n)
+x2 = np.random.uniform(<span class="number">-2</span>, <span class="number">2</span>, n)
+X = np.stack([x1, x2], axis=<span class="number">1</span>)
+epsilon = np.random.normal(<span class="number">0</span>, <span class="number">0.15</span>, n)
+f_x = np.maximum(<span class="number">0</span>, <span class="number">1.5</span> + <span class="number">2</span>*np.sin(np.pi*x1) + <span class="number">0.75</span>*x2**<span class="number">2</span> - <span class="number">1.2</span>*x1*x2)
+y = np.maximum(<span class="number">0</span>, f_x + epsilon)
+
+indices = np.arange(n)
+np.random.shuffle(indices)
+X_train, X_test = X[indices[:<span class="number">2400</span>]], X[indices[<span class="number">2400</span>:]]
+y_train, y_test = y[indices[:<span class="number">2400</span>]], y[indices[<span class="number">2400</span>:]]
+f_train, f_test = f_x[indices[:<span class="number">2400</span>]], f_x[indices[<span class="number">2400</span>:]]</pre>
+        <span class="code-badge">NumPy Simulation</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN II: DERIVACIÓN MATEMÁTICA E IMPLEMENTACIÓN MANUAL
+       ======================================================= -->
+  <section class="sec" id="sec-scratch" style="--dom-color:var(--sec2);--dom-bg:var(--sec2-bg);--dom-glow:var(--sec2-glow);--dom-line:var(--sec2-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#9881;&#65039;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección II &middot; Implementación NumPy</div>
+        <h2 class="dom-title">Matemáticas y Red Neuronal Desde Cero</h2>
+        <p class="dom-desc">Derivación analítica de gradientes locales por capa para una MLP densa con estructura 2-2-2-1 y activaciones ReLU.</p>
+      </div>
+      <div class="dom-badge"><span>&#9881;&#65039;</span>15 params<br/>SGD</div>
+    </div>
+
+    <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Ecuaciones de Propagación y Gradientes</div><div class="sec-div-line"></div></div>
+    <div class="g2 fade-in" style="align-items:start;">
+      <div>
+        <div class="math-label">Paso Hacia Adelante (Forward)</div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$Z^{[l]} = W^{[l]}A^{[l-1]} + b^{[l]} \quad \rightarrow \quad A^{[l]} = \max(0, Z^{[l]}) \tag{4}$$</div>
+        </div>
+        <div class="math-label" style="margin-top:14px;">Función de Pérdida (MSE)</div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$J = \frac{1}{2N}\sum_{j=1}^N \left(A^{[3]}_{1,j} - Y_{1,j}\right)^2 \tag{5}$$</div>
+        </div>
+        <div class="math-label" style="margin-top:14px;">Actualización de Parámetros (SGD)</div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$W^{[l]} \leftarrow W^{[l]} - \alpha\,\text{d}W^{[l]} \quad b^{[l]} \leftarrow b^{[l]} - \alpha\,\text{d}b^{[l]} \tag{6}$$</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="math-label">Retropropagación (Backpropagation)</div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$\text{d}Z^{[3]} = \frac{1}{N} (A^{[3]} - Y) \odot \mathbb{I}(Z^{[3]} > 0) \tag{7}$$</div>
+        </div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$\text{d}W^{[3]} = \text{d}Z^{[3]} (A^{[2]})^T \quad \text{d}b^{[3]} = \sum_{\text{cols}} \text{d}Z^{[3]} \tag{8}$$</div>
+        </div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$\text{d}Z^{[l]} = \left((W^{[l+1]})^T \text{d}Z^{[l+1]}\right) \odot \mathbb{I}(Z^{[l]} > 0) \tag{9}$$</div>
+        </div>
+        <div class="ieee-equation">
+          <div class="ieee-eq-content">$$\text{d}W^{[l]} = \text{d}Z^{[l]} (A^{[l-1]})^T \quad \text{d}b^{[l]} = \sum_{\text{cols}} \text{d}Z^{[l]} \tag{10}$$</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Código de la Red (NumPy)</div><div class="sec-div-line"></div></div>
+    <div class="fade-in">
+      <div class="code-wrapper">
+        <pre class="code-block"><span class="keyword">class</span> <span class="func">MLPFromScratch</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="var">self</span>):
+        <span class="var">self</span>.W1 = np.random.randn(<span class="number">2</span>, <span class="number">2</span>) * np.sqrt(<span class="number">2.0</span> / <span class="number">2</span>)
+        <span class="var">self</span>.b1 = np.ones((<span class="number">2</span>, <span class="number">1</span>)) * <span class="number">0.05</span>
+        <span class="var">self</span>.W2 = np.random.randn(<span class="number">2</span>, <span class="number">2</span>) * np.sqrt(<span class="number">2.0</span> / <span class="number">2</span>)
+        <span class="var">self</span>.b2 = np.ones((<span class="number">2</span>, <span class="number">1</span>)) * <span class="number">0.05</span>
+        <span class="var">self</span>.W3 = np.random.randn(<span class="number">1</span>, <span class="number">2</span>) * np.sqrt(<span class="number">2.0</span> / <span class="number">2</span>)
+        <span class="var">self</span>.b3 = np.ones((<span class="number">1</span>, <span class="number">1</span>)) * <span class="number">0.05</span>
+
+    <span class="keyword">def</span> <span class="func">forward</span>(<span class="var">self</span>, X):
+        <span class="var">self</span>.Z1 = np.dot(<span class="var">self</span>.W1, X) + <span class="var">self</span>.b1
+        <span class="var">self</span>.A1 = np.maximum(<span class="number">0</span>, <span class="var">self</span>.Z1)
+        <span class="var">self</span>.Z2 = np.dot(<span class="var">self</span>.W2, <span class="var">self</span>.A1) + <span class="var">self</span>.b2
+        <span class="var">self</span>.A2 = np.maximum(<span class="number">0</span>, <span class="var">self</span>.Z2)
+        <span class="var">self</span>.Z3 = np.dot(<span class="var">self</span>.W3, <span class="var">self</span>.A2) + <span class="var">self</span>.b3
+        <span class="var">self</span>.A3 = np.maximum(<span class="number">0</span>, <span class="var">self</span>.Z3)
+        <span class="keyword">return</span> <span class="var">self</span>.A3
+
+    <span class="keyword">def</span> <span class="func">backward</span>(<span class="var">self</span>, X, Y):
+        N = X.shape[<span class="number">1</span>]
+        dZ3 = (<span class="var">self</span>.A3 - Y) * (<span class="var">self</span>.Z3 > <span class="number">0</span>) / N
+        dW3 = np.dot(dZ3, <span class="var">self</span>.A2.T)
+        db3 = np.sum(dZ3, axis=<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+        dZ2 = np.dot(<span class="var">self</span>.W3.T, dZ3) * (<span class="var">self</span>.Z2 > <span class="number">0</span>)
+        dW2 = np.dot(dZ2, <span class="var">self</span>.A1.T)
+        db2 = np.sum(dZ2, axis=<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+        dZ1 = np.dot(<span class="var">self</span>.W2.T, dZ2) * (<span class="var">self</span>.Z1 > <span class="number">0</span>)
+        dW1 = np.dot(dZ1, X.T)
+        db1 = np.sum(dZ1, axis=<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+        <span class="keyword">return</span> dW1, db1, dW2, db2, dW3, db3
+
+    <span class="keyword">def</span> <span class="func">update_parameters</span>(<span class="var">self</span>, dW1, db1, dW2, db2, dW3, db3, lr):
+        <span class="var">self</span>.W1 -= lr * dW1; <span class="var">self</span>.b1 -= lr * db1
+        <span class="var">self</span>.W2 -= lr * dW2; <span class="var">self</span>.b2 -= lr * db2
+        <span class="var">self</span>.W3 -= lr * dW3; <span class="var">self</span>.b3 -= lr * db3</pre>
+        <span class="code-badge">NumPy MLP Class</span>
+      </div>
+      <div class="output-block">
+        <div class="output-label">&#9654; Mejor Desempeño Seleccionado (Entrenamiento con 5 reinicios, epochs=4500)</div>
+Reinicio 1/5 &rarr; Pérdida: 0.843341 | Reinicio 2/5 &rarr; Pérdida: 0.940250 | Reinicio 4/5 &rarr; Pérdida: 0.841964 ★ mejor
+-> Modelo seleccionado con MSE = 1.6839 (0.5 * MSE = 0.841964)
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN III: IMPLEMENTACIONES CON PYTORCH
+       ======================================================= -->
+  <section class="sec" id="sec-pytorch" style="--dom-color:var(--sec3);--dom-bg:var(--sec3-bg);--dom-glow:var(--sec3-glow);--dom-line:var(--sec3-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128293;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección III &middot; Alto Nivel con PyTorch</div>
+        <h2 class="dom-title">Modelos Equivalentes en PyTorch: MLP y RNN</h2>
+        <p class="dom-desc">Modelado del espacio multidimensional mediante red densa y red recurrente con optimización basada en Adam.</p>
+      </div>
+      <div class="dom-badge"><span>&#128293;</span>Adam<br/>PyTorch</div>
+    </div>
+
+    <div class="g2 fade-in" style="align-items:start;">
+      <div>
+        <div class="card-title" style="--card-accent:var(--sec3);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec3)"></span>PyTorch MLP (15 Parámetros)</div>
+        <div class="code-wrapper">
+          <pre class="code-block"><span class="keyword">class</span> <span class="func">PyTorchMLP</span>(nn.Module):
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="var">self</span>):
+        <span class="func">super</span>().<span class="func">__init__</span>()
+        <span class="var">self</span>.net = nn.<span class="func">Sequential</span>(
+            nn.<span class="func">Linear</span>(<span class="number">2</span>, <span class="number">2</span>), nn.ReLU(),
+            nn.<span class="func">Linear</span>(<span class="number">2</span>, <span class="number">2</span>), nn.ReLU(),
+            nn.<span class="func">Linear</span>(<span class="number">2</span>, <span class="number">1</span>), nn.ReLU()
+        )
+    <span class="keyword">def</span> <span class="func">forward</span>(<span class="var">self</span>, x): <span class="keyword">return</span> <span class="var">self</span>.net(x)</pre>
+          <span class="code-badge">PyTorch MLP</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title" style="--card-accent:var(--sec4);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec4)"></span>PyTorch RNN (13 Parámetros)</div>
+        <div class="code-wrapper">
+          <pre class="code-block"><span class="keyword">class</span> <span class="func">PyTorchRNN</span>(nn.Module):
+    <span class="keyword">def</span> <span class="func">__init__</span>(<span class="var">self</span>):
+        <span class="func">super</span>().<span class="func">__init__</span>()
+        <span class="var">self</span>.rnn = nn.<span class="func">RNN</span>(input_size=<span class="number">1</span>, hidden_size=<span class="number">2</span>,
+                          nonlinearity=<span class="string">'relu'</span>, batch_first=<span class="keyword">True</span>)
+        <span class="var">self</span>.fc = nn.<span class="func">Linear</span>(<span class="number">2</span>, <span class="number">1</span>)
+        <span class="var">self</span>.relu = nn.<span class="func">ReLU</span>()
+        <span class="comment"># Sesgos a 0.2 para mitigar desvanecimiento</span>
+        <span class="keyword">for</span> name, p <span class="keyword">in</span> <span class="var">self</span>.rnn.named_parameters():
+            <span class="keyword">if</span> <span class="string">'bias'</span> <span class="keyword">in</span> name: nn.init.constant_(p, <span class="number">0.2</span>)
+    <span class="keyword">def</span> <span class="func">forward</span>(<span class="var">self</span>, x):
+        out, _ = <span class="var">self</span>.rnn(x.unsqueeze(<span class="number">-1</span>))
+        <span class="keyword">return</span> <span class="var">self</span>.relu(<span class="var">self</span>.fc(out[:, <span class="number">-1</span>, :]))</pre>
+          <span class="code-badge">PyTorch RNN</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">Salidas de Entrenamiento PyTorch</div><div class="sec-div-line"></div></div>
+    <div class="g2 fade-in" style="align-items:start;">
+      <div class="output-block" style="margin-top:0;">
+        <div class="output-label">&#9654; Log MLP (Adam, lr=0.01)</div>
+Época 4500/4500 | Pérdida (0.5 * MSE): 0.792922
+Tiempo transcurrido: 7.769 s
+      </div>
+      <div class="output-block" style="margin-top:0;">
+        <div class="output-label">&#9654; Log RNN (Adam, lr=0.01, 5 reinicios)</div>
+Reinicio 1/5: Pérdida final (0.5 * MSE) = 0.552810 ★
+Tiempo transcurrido: 38.208 s
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN IV: CURVAS DE PÉRDIDA DE ENTRENAMIENTO
+       ======================================================= -->
+  <section class="sec" id="sec-perdidas" style="--dom-color:var(--sec4);--dom-bg:var(--sec4-bg);--dom-glow:var(--sec4-glow);--dom-line:var(--sec4-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128200;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección IV &middot; Curvas de Aprendizaje</div>
+        <h2 class="dom-title">Evolución de las Pérdidas de Entrenamiento</h2>
+        <p class="dom-desc">Convergencia de la función de coste ($0.5 \times \text{MSE}$) en escala logarítmica.</p>
+      </div>
+      <div class="dom-badge"><span>&#128302;</span>MSE * 0.5<br/>Log scale</div>
+    </div>
+
+    <div class="g2 fade-in" style="align-items:center;">
+      <div class="img-container">
+        <img src="curvas_perdida.png" alt="Curvas de pérdida de entrenamiento"/>
+      </div>
+      <div>
+        <div class="card" style="--card-accent:var(--sec4);padding:18px;">
+          <div class="card-title" style="--card-accent:var(--sec4);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec4)"></span>Propiedades Dinámicas</div>
+          <p style="font-size:0.83rem;line-height:1.6;color:var(--tx-2);">
+            <strong>Optimizador Adaptativo (Adam):</strong> Induce una convergencia rápida y monótona en los modelos PyTorch, logrando que la RNN alcance el mínimo global óptimo ($0.55$) y la MLP se estanque en una meseta de pérdida ($0.79$).
+            <br/><br/>
+            <strong>Optimizador Simple (SGD):</strong> La curva de pérdida de la red NumPy presenta oscilaciones debidas al gradiente ruidoso y escalones bruscos generados por el decaimiento programado de la tasa de aprendizaje $\alpha$ cada 1500 épocas.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="ieee-figure-caption">
+      <em>Fig. 1.</em> Evolución de la pérdida ($0.5 \times \text{MSE}$) a través de las 4500 épocas de optimización.
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN V: EVALUACIÓN DE MÉTRICAS DE REGRESIÓN
+       ======================================================= -->
+  <section class="sec" id="sec-metricas" style="--dom-color:var(--sec5);--dom-bg:var(--sec5-bg);--dom-glow:var(--sec5-glow);--dom-line:var(--sec5-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128100;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección V &middot; Métricas de Regresión</div>
+        <h2 class="dom-title">Evaluación Cuantitativa de Desempeño</h2>
+        <p class="dom-desc">Métricas de error evaluadas estadísticamente en el conjunto de prueba (600 observaciones).</p>
+      </div>
+      <div class="dom-badge"><span>&#127894;&#65039;</span>R2, MSE<br/>n=600</div>
+    </div>
+
+    <!-- Tabla 1 -->
+    <div class="ieee-table-wrapper fade-in">
+      <div class="ieee-table-caption">Tabla I. Desempeño frente a la Variable de Prueba Ruidosa ($y$)</div>
+      <table class="ieee-table">
+        <thead>
+          <tr><th>Modelo</th><th>MSE &darr;</th><th>RMSE &darr;</th><th>MAE &darr;</th><th>R&sup2; &uarr;</th><th>Tiempo (s)</th><th>Parámetros</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="model-scratch">&#9679; Desde Cero (SGD)</span></td>
+            <td>1.6670</td><td>1.2911</td><td>1.1126</td><td>0.6211</td><td>53.6151</td><td>15</td>
+          </tr>
+          <tr>
+            <td><span class="model-mlp">&#9679; PyTorch MLP (Adam)</span></td>
+            <td>1.5518</td><td>1.2457</td><td>1.0661</td><td>0.6472</td><td class="best-val">7.7688</td><td>15</td>
+          </tr>
+          <tr class="ieee-table-bottom" style="background:rgba(76,175,80,0.04);">
+            <td><span class="model-rnn">&#9679; PyTorch RNN (Adam) ★</span></td>
+            <td class="best-val">1.0460</td><td class="best-val">1.0227</td><td class="best-val">0.8505</td><td class="best-val">0.7622</td><td>38.2078</td><td class="best-val">13</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tabla 2 -->
+    <div class="ieee-table-wrapper fade-in" style="margin-top:16px;">
+      <div class="ieee-table-caption">Tabla II. Desempeño frente a la Señal Objetivo Limpia ($f$)</div>
+      <table class="ieee-table">
+        <thead>
+          <tr><th>Modelo</th><th>MSE &darr;</th><th>RMSE &darr;</th><th>MAE &darr;</th><th>R&sup2; &uarr;</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="model-scratch">&#9679; Desde Cero (SGD)</span></td>
+            <td>1.7043</td><td>1.3055</td><td>1.1323</td><td>0.6165</td>
+          </tr>
+          <tr>
+            <td><span class="model-mlp">&#9679; PyTorch MLP (Adam)</span></td>
+            <td>1.5906</td><td>1.2612</td><td>1.0882</td><td>0.6421</td>
+          </tr>
+          <tr class="ieee-table-bottom" style="background:rgba(76,175,80,0.04);">
+            <td><span class="model-rnn">&#9679; PyTorch RNN (Adam) ★</span></td>
+            <td class="best-val">1.0729</td><td class="best-val">1.0358</td><td class="best-val">0.8640</td><td class="best-val">0.7586</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN VI: VISUALIZACIONES DE DIAGNÓSTICO
+       ======================================================= -->
+  <section class="sec" id="sec-diagnostico" style="--dom-color:var(--sec6);--dom-bg:var(--sec6-bg);--dom-glow:var(--sec6-glow);--dom-line:var(--sec6-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128065;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección VI &middot; Visualizaciones de Diagnóstico</div>
+        <h2 class="dom-title">Proyecciones Bidimensionales y Superficies 3D</h2>
+        <p class="dom-desc">Análisis visual del ajuste topológico e interpolación espacial de cada modelo.</p>
+      </div>
+      <div class="dom-badge"><span>&#128449;</span>2D &amp; 3D<br/>Ajustes</div>
+    </div>
+
+    <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">A. Predicciones vs. Valores Observados</div><div class="sec-div-line"></div></div>
+    <div class="fade-in">
+      <div class="img-container">
+        <img src="predicciones_vs_observados.png" alt="Predicciones vs Observados"/>
+      </div>
+      <div class="ieee-figure-caption">
+        <em>Fig. 2.</em> Gráficas de dispersión $y$ vs. $\hat{y}$ en Prueba. El modelo manual (SGD) exhibe colapso constante para respuestas superiores a $1.25$ debido a subactivación de ReLUs.
+      </div>
+    </div>
+
+    <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-label">B. Superficies de Ajuste en 3D</div><div class="sec-div-line"></div></div>
+    <div class="fade-in">
+      <div class="img-container">
+        <img src="comparacion_superficies_3d.png" alt="Comparación Superficies 3D"/>
+      </div>
+      <div class="ieee-figure-caption">
+        <em>Fig. 3.</em> Reconstrucción tridimensional del dominio $[-2, 2] \times [-2, 2]$. Se visualiza la aproximación lineal a trozos generada por el ancho microscópico (ancho = 2) de las capas ReLU.
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN VII: DISCUSIÓN Y CONCLUSIONES
+       ======================================================= -->
+  <section class="sec" id="sec-conclusiones" style="--dom-color:var(--sec7);--dom-bg:var(--sec7-bg);--dom-glow:var(--sec7-glow);--dom-line:var(--sec7-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128196;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección VII &middot; Discusión y Conclusiones</div>
+        <h2 class="dom-title">Síntesis y Discusión Crítica</h2>
+        <p class="dom-desc">Análisis cuantitativo-estructural de la aproximación analítica frente a marcos de alto nivel.</p>
+      </div>
+      <div class="dom-badge"><span>&#9878;&#65039;</span>Síntesis<br/>Rigor</div>
+    </div>
+
+    <div class="g2 fade-in" style="align-items:stretch;">
+      <div class="card" style="--card-accent:var(--sec2);padding:18px;">
+        <div class="card-title" style="--card-accent:var(--sec2);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec2)"></span>1. Geometría y Fronteras Lineales</div>
+        <p style="font-size:0.83rem;line-height:1.6;color:var(--tx-2);margin-bottom:0;">
+          Las funciones ReLU imponen fronteras <strong>lineales a trozos (piecewise linear)</strong> en el espacio de representación. Con un ancho celular microscópico (ancho = 2), las redes densas tienen alta rigidez (sesgo estructural), toscamente ajustando las curvas sinusoidales y cuadráticas. La <strong>RNN</strong> de PyTorch mitiga esta restricción al codificar secuencialmente $x_1$ en un estado oculto que luego interactúa de forma no lineal con $x_2$, capturando la interacción cruzada con menor error ($R^2 = 0.7622$ vs. $0.6472$).
+        </p>
+      </div>
+
+      <div class="card" style="--card-accent:var(--sec3);padding:18px;">
+        <div class="card-title" style="--card-accent:var(--sec3);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec3)"></span>2. Estabilidad ante Gradientes Nulos</div>
+        <p style="font-size:0.83rem;line-height:1.6;color:var(--tx-2);margin-bottom:0;">
+          El entrenamiento manual con SGD es muy sensible a la tasa de aprendizaje $\alpha$. Un ancho de 2 neuronas es propenso al problema de <strong>Dying ReLUs</strong> ($Z^{[l]} < 0 \Rightarrow \text{gradiente} = 0$), lo que detiene el aprendizaje. Para evitar esto, se requirió una inicialización de Kaiming, sesgos positivos ($0.05$), y múltiples reinicios aleatorios. Adam provee estabilidad robusta gracias a sus momentos adaptativos.
+        </p>
+      </div>
+    </div>
+
+    <div class="g2 fade-in" style="align-items:stretch;margin-top:16px;">
+      <div class="card" style="--card-accent:var(--sec5);padding:18px;">
+        <div class="card-title" style="--card-accent:var(--sec5);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec5)"></span>3. Eficiencia Paramétrica</div>
+        <p style="font-size:0.83rem;line-height:1.6;color:var(--tx-2);margin-bottom:0;">
+          La RNN optimiza la eficiencia de parámetros al modelar el problema con solo <strong>13 parámetros</strong> (frente a 15 de las MLP). No obstante, introduce una penalización en coste computacional de entrenamiento ($38.2$ s vs. $7.8$ s de la MLP PyTorch) debido al procesamiento recursivo secuencial paso a paso en el tiempo que rompe la paralelización de operaciones de matrices.
+        </p>
+      </div>
+
+      <div class="card" style="--card-accent:var(--sec6);padding:18px;">
+        <div class="card-title" style="--card-accent:var(--sec6);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec6)"></span>4. Asimetría e Interpretabilidad</div>
+        <p style="font-size:0.83rem;line-height:1.6;color:var(--tx-2);margin-bottom:0;">
+          La transparencia analítica de la red manual permite escribir su representación analítica exacta. En contraste, la RNN introduce una <strong>asimetría temporal artificial</strong> en un problema físico espacial estático bidimensional, puesto que el efecto de la coordenada $x_2$ se ve condicionado secuencialmente por el estado oculto latente de $x_1$.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SECCIÓN VIII: PARÁMETROS FINALES DE LA RED
+       ======================================================= -->
+  <section class="sec" id="sec-parametros" style="--dom-color:var(--sec8);--dom-bg:var(--sec8-bg);--dom-glow:var(--sec8-glow);--dom-line:var(--sec8-line)">
+    <div class="domain-header fade-in">
+      <div class="dom-icon">&#128269;</div>
+      <div class="dom-body">
+        <div class="dom-tag">Sección VIII &middot; Verificación de Parámetros</div>
+        <h2 class="dom-title">Parámetros Finales Aprendidos</h2>
+        <p class="dom-desc">Pesos y sesgos numéricos convergidos para la red manual NumPy.</p>
+      </div>
+      <div class="dom-badge"><span>&#128203;</span>Matrices<br/>W &amp; b</div>
+    </div>
+
+    <div class="g2 fade-in" style="align-items:start;">
+      <div>
+        <div class="math-label">Capa Oculta 1</div>
+        <div class="code-wrapper">
+          <pre class="code-block">W1 = [[ 0.94122690, -2.23143719],
+      [-1.53618833,  2.02468972]]
+
+b1 = [[-1.66890785],
+      [-1.63229513]]</pre>
+          <span class="code-badge">Layer 1 Parameters</span>
+        </div>
+
+        <div class="math-label" style="margin-top:14px;">Capa Oculta 2</div>
+        <div class="code-wrapper">
+          <pre class="code-block">W2 = [[ 0.86306541,  1.36092022],
+      [ 0.94778468, -0.35935928]]
+
+b2 = [[-0.01345377],
+      [-1.18600259]]</pre>
+          <span class="code-badge">Layer 2 Parameters</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="math-label">Capa de Salida 3</div>
+        <div class="code-wrapper">
+          <pre class="code-block">W3 = [[1.03164903, 0.66348079]]
+
+b3 = [[1.25455070]]</pre>
+          <span class="code-badge">Layer 3 Parameters</span>
+        </div>
+
+        <div class="card" style="margin-top:14px;--card-accent:var(--sec8);padding:16px 20px;">
+          <div class="card-title" style="--card-accent:var(--sec8);margin-bottom:8px;"><span class="card-bullet" style="background:var(--sec8)"></span>Verificación de Activación de Sesgos</div>
+          <p style="font-size:0.83rem;line-height:1.65;color:var(--tx-2);margin-bottom:0;">
+            El análisis de los parámetros demuestra que los sesgos de la capa 1 son fuertemente negativos ($b_1 = [-1.67, -1.63]^T$). Esto limita severamente el dominio de entrada que activa las neuronas ReLU, forzando a la red a aproximar como constante ($\hat{y} \approx 1.25$) gran parte de la superficie del dominio (Fig. 2), confirmando la inestabilidad de SGD sin decaimientos adaptativos.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================
+         REFERENCIAS ESTILO IEEE
+         ======================================================= -->
+    <div class="ieee-references fade-in">
+      <div class="math-label" style="font-size:0.8rem;margin-bottom:12px;color:var(--tx-1);">Referencias</div>
+      
+      <div class="ieee-ref-item">
+        <span class="ieee-ref-num">[1]</span> I. Goodfellow, Y. Bengio, and A. Courville, <em>Deep Learning</em>. MIT Press, 2016.
+      </div>
+      <div class="ieee-ref-item">
+        <span class="ieee-ref-num">[2]</span> C. R. Harris <em>et al.</em>, "Array programming with NumPy," <em>Nature</em>, vol. 585, pp. 357–362, Sep. 2020.
+      </div>
+      <div class="ieee-ref-item">
+        <span class="ieee-ref-num">[3]</span> A. Paszke <em>et al.</em>, "PyTorch: An imperative style, high-performance deep learning library," in <em>NeurIPS 32</em>, 2019.
+      </div>
+      <div class="ieee-ref-item">
+        <span class="ieee-ref-num">[4]</span> D. P. Kingma and J. Ba, "Adam: A method for stochastic optimization," in <em>ICLR</em>, 2015.
+      </div>
+    </div>
+  </section>
+
+</div><!-- /wrapper -->
+</body>
+</html>

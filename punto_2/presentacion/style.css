@@ -1,0 +1,663 @@
+/* ============================================================
+   PRESENTACIÓN COMPARATIVA AMIA 2026 — COLORES E INFOGRAFÍA COHERENTES
+   Coherencia total con los tokens de diseño de la infografía (Punto 1)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+
+/* ── TOKENS DE DISEÑO DE LA INFOGRAFÍA ──────────────────────── */
+:root {
+  /* Backgrounds: Professional Slate Deep Navy (Dark Theme Default) */
+  --bg-root:    #0A0E17;
+  --bg-base:    #0F1424;
+  --bg-surface: #141B30;
+  --bg-card:    #19223C;
+  --bg-card2:   #1E2948;
+  --bg-input:   #233054;
+
+  /* Typography */
+  --tx-1: #FFFFFF;
+  --tx-2: #C8D8F0;
+  --tx-3: #7A90B8;
+  --tx-4: #4E638E;
+
+  /* Title Gradient */
+  --hero-grad:  linear-gradient(135deg, #FFFFFF 30%, var(--tx-2) 100%);
+
+  /* V1 -> Indigo/Royal Blue (Academic High-Contrast) */
+  --dense:       #4D7CFF;
+  --dense-l:     #8FAEFF;
+  --dense-d:     #1A42C4;
+  --dense-bg:    rgba(77, 124, 255, 0.06);
+  --dense-glow:  rgba(77, 124, 255, 0.12);
+  --dense-line:  rgba(77, 124, 255, 0.25);
+
+  /* V2 -> Slate/Steel Blue (CNN color) */
+  --cnn:         #5B9BD5;
+  --cnn-l:       #8FBAE6;
+  --cnn-d:       #306594;
+  --cnn-bg:      rgba(91,155,213,0.05);
+  --cnn-glow:    rgba(91,155,213,0.12);
+  --cnn-line:    rgba(91,155,213,0.25);
+
+  /* RNN -> Sage/Olive Green */
+  --rnn:         #548235;
+  --rnn-l:       #81AC61;
+  --rnn-d:       #33541E;
+  --rnn-bg:      rgba(84,130,53,0.05);
+  --rnn-glow:    rgba(84,130,53,0.12);
+  --rnn-line:    rgba(84,130,53,0.25);
+
+  /* Note -> Deep Royal Purple (Transformer / Attention color) */
+  --att:         #7030A0;
+  --att-l:       #9D6FBF;
+  --att-d:       #481B6B;
+  --att-bg:      rgba(112,48,160,0.05);
+  --att-glow:    rgba(112,48,160,0.12);
+  --att-line:    rgba(112,48,160,0.25);
+
+  /* Crash / Warning / Comparison -> Muted Crimson */
+  --comp:        #C00000;
+  --comp-l:      #E06666;
+  --comp-d:      #7F0000;
+  --comp-bg:     rgba(192,0,0,0.05);
+  --comp-glow:   rgba(192,0,0,0.12);
+  --comp-line:   rgba(192,0,0,0.25);
+
+  /* Borders */
+  --border:     rgba(255,255,255,0.09);
+  --border-md:  rgba(255,255,255,0.16);
+  --border-hi:  rgba(255,255,255,0.24);
+
+  /* Geometry */
+  --r-sm:  6px;
+  --r-md:  12px;
+  --r-lg:  18px;
+  --r-xl:  24px;
+
+  /* Transitions */
+  --t1: 0.15s ease;
+  --t2: 0.30s cubic-bezier(.4,0,.2,1);
+  --t3: 0.55s cubic-bezier(.4,0,.2,1);
+}
+
+body.light-theme {
+  /* Backgrounds: Clean Academic Light */
+  --bg-root:    #F9FAFB;
+  --bg-base:    #FFFFFF;
+  --bg-surface: #F3F4F6;
+  --bg-card:    #FFFFFF;
+  --bg-card2:   #E5E7EB;
+  --bg-input:   #F3F4F6;
+
+  /* Typography */
+  --tx-1: #111827;
+  --tx-2: #374151;
+  --tx-3: #4B5563;
+  --tx-4: #6B7280;
+
+  --hero-grad:  linear-gradient(135deg, #111827 30%, var(--tx-2) 100%);
+
+  /* Accent Colors adjustments for light theme */
+  --dense:       #1E4AD4;
+  --dense-l:     #1E4AD4;
+  --dense-d:     #0F2B88;
+  --dense-bg:    rgba(30, 74, 212, 0.08);
+  --dense-glow:  rgba(30, 74, 212, 0.08);
+  --dense-line:  rgba(30, 74, 212, 0.20);
+
+  --cnn:         #4A82B8;
+  --cnn-l:       #3A72A8;
+  --cnn-d:       #254D73;
+  --cnn-bg:      rgba(74,130,184,0.08);
+  --cnn-glow:    rgba(74,130,184,0.08);
+  --cnn-line:    rgba(74,130,184,0.20);
+
+  --att-l:       #602090;
+  --att-bg:      rgba(112,48,160,0.08);
+  --att-glow:    rgba(112,48,160,0.08);
+  --att-line:    rgba(112,48,160,0.20);
+
+  --comp-l:      #A80000;
+  --comp-bg:     rgba(192,0,0,0.08);
+  --comp-glow:   rgba(192,0,0,0.08);
+  --comp-line:   rgba(192,0,0,0.20);
+
+  --border:     rgba(0,0,0,0.08);
+  --border-md:  rgba(0,0,0,0.15);
+  --border-hi:  rgba(0,0,0,0.24);
+}
+
+/* ── RESET & ESTRUCTURA BASE ──────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-root);
+  color: var(--tx-2);
+  line-height: 1.65;
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+/* ── CONTENEDOR DE DIAPOSITIVAS (SLIDES) ────────────────────── */
+.presentation-container {
+  position: relative;
+  flex-grow: 1;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 20px 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 5;
+}
+
+.slide-deck {
+  position: relative;
+  min-height: 650px;
+  width: 100%;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(15px) scale(0.99);
+  transition: opacity var(--t3), transform var(--t3), visibility var(--t3);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  position: relative;
+  z-index: 2;
+}
+
+/* ── COMPONENTES DE ENCABEZADO DE DIAPOSITIVAS ─────────────── */
+.slide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 15px;
+}
+
+.slide-title-area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slide-tag {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--slide-accent, var(--dense));
+}
+
+.slide-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--tx-1);
+}
+
+.slide-badge {
+  background: var(--slide-accent-bg, var(--dense-bg));
+  border: 1px solid var(--slide-accent, var(--dense));
+  color: var(--slide-accent, var(--dense));
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 99px;
+  box-shadow: 0 0 10px var(--slide-accent-glow, var(--dense-glow));
+}
+
+/* ── DISEÑO GRID Y TARJETAS ────────────────────────────────── */
+.g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.g3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 24px;
+  position: relative;
+  transition: var(--t2);
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.card.accent-top {
+  border-top: 3.5px solid var(--card-accent, var(--dense));
+}
+
+.card-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--tx-1);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--card-accent, var(--dense));
+  display: inline-block;
+  box-shadow: 0 0 8px var(--card-accent, var(--dense));
+}
+
+/* ── TEXTOS Y LISTAS ───────────────────────────────────────── */
+p {
+  color: var(--tx-2);
+  margin-bottom: 12px;
+  font-size: 0.92rem;
+}
+
+ul {
+  list-style: none;
+  margin-bottom: 16px;
+}
+
+li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  color: var(--tx-2);
+}
+
+li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--slide-accent, var(--dense));
+  font-weight: 700;
+}
+
+.highlight {
+  color: var(--tx-1);
+  font-weight: 600;
+}
+
+/* ── CONTROLES Y NAVEGACIÓN ────────────────────────────────── */
+.controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  margin-bottom: 20px;
+  z-index: 10;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.btn {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 10px 20px;
+  border-radius: 99px;
+  border: 1px solid var(--border-md);
+  background: var(--bg-surface);
+  color: var(--tx-2);
+  cursor: pointer;
+  transition: var(--t1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  background: var(--bg-card);
+  color: var(--tx-1);
+  border-color: var(--border-hi);
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--slide-accent, var(--dense));
+  border-color: var(--slide-accent, var(--dense));
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  background: var(--bg-root);
+  color: var(--slide-accent, var(--dense));
+  box-shadow: 0 0 15px var(--slide-accent-glow, var(--dense-glow));
+}
+
+.bullets-indicator {
+  display: flex;
+  gap: 8px;
+}
+
+.bullet-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border-hi);
+  cursor: pointer;
+  transition: var(--t2);
+}
+
+.bullet-dot.active {
+  background: var(--slide-accent, var(--dense));
+  transform: scale(1.3);
+  box-shadow: 0 0 8px var(--slide-accent, var(--dense));
+}
+
+.slide-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--tx-4);
+}
+
+/* ── ESTILOS DE CÓDIGO (TABS COMPARADOR) ────────────────────── */
+.code-tab-container {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+.code-tabs {
+  display: flex;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-tab-btn {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  color: var(--tx-3);
+  cursor: pointer;
+  transition: var(--t1);
+  border-right: 1px solid var(--border);
+}
+
+.code-tab-btn.active {
+  background: var(--bg-surface);
+  color: var(--tab-accent, var(--dense));
+  border-bottom: 2px solid var(--tab-accent, var(--dense));
+}
+
+.code-content {
+  display: none;
+  padding: 16px;
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  background: var(--bg-surface);
+  color: var(--tx-2);
+  overflow-x: auto;
+  max-height: 250px;
+}
+
+.code-content.active {
+  display: block;
+}
+
+/* ── TABLA COMPARATIVA MATRIZ ──────────────────────────────── */
+.matrix-table-container {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-top: 15px;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.matrix-table th {
+  background: var(--bg-surface);
+  color: var(--tx-1);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--border-hi);
+}
+
+.matrix-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--tx-2);
+}
+
+.matrix-table tr:last-child td {
+  border-bottom: none;
+}
+
+.matrix-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+/* ── BLOQUES DE MATEMÁTICAS KaTeX ───────────────────────────── */
+.math-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 14px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+/* ── THEME TOGGLE (Alineado con Infografía) ────────────────── */
+.theme-switch-container {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  z-index: 100;
+}
+
+.theme-toggle-btn {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-md);
+  color: var(--tx-2);
+  border-radius: 99px;
+  padding: 8px 18px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--t2);
+}
+
+.theme-toggle-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--border-hi);
+  color: var(--tx-1);
+}
+
+/* ── IMAGEN DE COMPETENCIA (COMPETENCIAV2.JPEG) ────────────── */
+.comp-img-wrapper {
+  border: 1px solid var(--border-md);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  height: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.comp-img-wrapper img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ── FOOTER HERO ───────────────────────────────────────────── */
+.hero-footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 0.8rem;
+  color: var(--tx-4);
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  z-index: 10;
+}
+
+/* ── DDD DOMAIN HEADER ───────────────────────────────────── */
+.domain-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: var(--r-xl);
+  border: 1.5px solid var(--dom-color);
+  background: var(--dom-bg);
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 15px var(--dom-glow), inset 0 0 40px rgba(255,255,255,.01);
+}
+.domain-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 90% at 0% 50%, var(--dom-bg) 0%, transparent 70%);
+  pointer-events: none;
+}
+.dom-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--dom-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: var(--dom-bg);
+  box-shadow: 0 0 10px var(--dom-glow);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.dom-body {
+  position: relative;
+  z-index: 1;
+}
+.dom-tag {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dom-color);
+  margin-bottom: 4px;
+}
+.dom-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--tx-1);
+  margin-bottom: 6px;
+}
+.dom-desc {
+  font-size: .84rem;
+  color: var(--tx-3);
+  line-height: 1.5;
+  max-width: 720px;
+}
+.dom-badge {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--dom-bg);
+  border: 1px solid var(--dom-color);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--dom-color);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dom-badge span {
+  font-size: 1.25rem;
+  color: var(--tx-1);
+}
